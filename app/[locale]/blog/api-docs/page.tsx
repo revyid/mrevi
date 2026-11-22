@@ -40,7 +40,7 @@ export default async function ApiDocsPage({ params }: { params: Promise<{ locale
           </button>
         </Link>
 
-        <h1 className="text-4xl sm:text-6xl font-bold tracking-tight font-heading mb-4 break-words">
+        <h1 className="text-3xl sm:text-6xl font-bold tracking-tight font-heading mb-4 break-words">
           {t("title")}
         </h1>
         <p className="text-lg text-muted-foreground">

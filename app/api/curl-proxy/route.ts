@@ -88,18 +88,13 @@ export async function POST(req: NextRequest) {
       rh.delete('Content-Type');
     }
 
-    const controller = new AbortController();
-    const tid = timeout ? setTimeout(() => controller.abort(), timeout) : null;
-
     const res = await fetch(requestUrl.toString(), {
       method: method.toUpperCase(),
       headers: rh,
       body: !['GET', 'HEAD'].includes(method.toUpperCase()) ? finalBody : undefined,
-      signal: controller.signal,
+      signal: timeout ? AbortSignal.timeout(timeout) : undefined,
       redirect,
     });
-
-    if (tid) clearTimeout(tid);
 
     const duration = Math.round(performance.now() - start);
     const responseHeaders = Object.fromEntries(res.headers.entries());

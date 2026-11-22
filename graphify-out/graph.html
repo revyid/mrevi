@@ -189,7 +189,7 @@ const searchInput = document.getElementById('search');
 const searchResults = document.getElementById('search-results');
 searchInput.addEventListener('input', () => {
   const q = searchInput.value.toLowerCase().trim();
-  searchResults.innerHTML = '';
+  searchResults.replaceChildren();
   if (!q) { searchResults.style.display = 'none'; return; }
   const matches = RAW_NODES.filter(n => n.label.toLowerCase().includes(q)).slice(0, 20);
   if (!matches.length) { searchResults.style.display = 'none'; return; }

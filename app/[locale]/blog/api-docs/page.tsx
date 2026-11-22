@@ -1,72 +1,78 @@
 import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
 const BASE_URL = "https://www.revy.my.id";
 
 export const metadata: Metadata = {
-  title: "API Documentation — M. Revi Ramadhan",
+  title: "API Documentation - M. Revi Ramadhan",
   description: "API documentation for GitHub API proxy and code playground endpoints.",
   openGraph: {
     type: "website",
     url: `${BASE_URL}/en/blog/api-docs`,
-    title: "API Documentation — M. Revi Ramadhan",
+    title: "API Documentation - M. Revi Ramadhan",
     description: "API documentation for GitHub API proxy and code playground.",
     images: [
-      { url: `${BASE_URL}/og`, width: 1200, height: 630, alt: "API Documentation — M. Revi Ramadhan" },
+      { url: `${BASE_URL}/og`, width: 1200, height: 630, alt: "API Documentation - M. Revi Ramadhan" },
     ],
   },
-  twitter: { card: "summary_large_image", title: "API Documentation — M. Revi Ramadhan", description: "API documentation for GitHub API proxy and code playground.", images: [`${BASE_URL}/og`] },
+  twitter: { card: "summary_large_image", title: "API Documentation - M. Revi Ramadhan", description: "API documentation for GitHub API proxy and code playground.", images: [`${BASE_URL}/og`] },
   alternates: { canonical: `${BASE_URL}/en/blog/api-docs` },
 };
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.revy.my.id";
 
-export default async function ApiDocsPage() {
+export default async function ApiDocsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("apiDocs");
+  const tBlog = await getTranslations("blog");
+
   return (
-    <div className="max-w-4xl mx-auto py-8 space-y-12">
+    <div className="max-w-4xl mx-auto py-8 space-y-12 px-4 sm:px-6 min-w-0 overflow-x-hidden">
       <section id="section-api-docs-intro" className="section-api-docs-intro">
         <Link href="/blog">
           <button className="text-sm text-muted-foreground hover:text-foreground mb-6 flex items-center gap-2">
             <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 12H5 M12 19l-7-7 7-7" />
             </svg>
-            Back to Blog
+            {tBlog("backToBlog")}
           </button>
         </Link>
 
-        <h1 className="text-5xl sm:text-6xl font-bold tracking-tight font-heading mb-4">
-          API Documentation
+        <h1 className="text-4xl sm:text-6xl font-bold tracking-tight font-heading mb-4 break-words">
+          {t("title")}
         </h1>
         <p className="text-lg text-muted-foreground">
-          Free GitHub API proxy + code playground. No GitHub token needed — just your API key.
+          {t("subtitle")}
         </p>
       </section>
 
       {/* Auth */}
       <section id="section-authentication" className="section-authentication space-y-4">
-        <h2 className="text-3xl font-bold font-heading">Authentication</h2>
+        <h2 className="text-3xl font-bold font-heading">{t("authTitle")}</h2>
         <p className="text-muted-foreground">
-          All endpoints require an API key. Include it in the request header:
+          {t("authDesc")}
         </p>
         <div className="bg-secondary/50 rounded-lg p-4 font-mono text-sm">
           <pre className="overflow-x-auto">{"x-api-key: your_api_key_here"}</pre>
         </div>
         <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
           <p className="text-sm text-blue-200">
-            <strong>How to get an API Key:</strong>
+            <strong>{t("authHowTitle")}</strong>
           </p>
           <ol className="text-sm text-blue-200/80 mt-2 list-decimal list-inside space-y-1">
-            <li>Login at <Link href="/profile" className="underline">revy.my.id/profile</Link></li>
-            <li>Scroll to &quot;API Authentication&quot; section</li>
-            <li>Your API key is auto-generated on first visit</li>
-            <li>Copy and store it securely — full key is only shown once</li>
+            <li>{t("authStep1")} <Link href="/profile" className="underline">revy.my.id/profile</Link></li>
+            <li>{t("authStep2")}</li>
+            <li>{t("authStep3")}</li>
+            <li>{t("authStep4")}</li>
           </ol>
         </div>
       </section>
 
       {/* Base URL */}
       <section id="section-base-url" className="section-base-url space-y-4">
-        <h2 className="text-3xl font-bold font-heading">Base URL</h2>
+        <h2 className="text-3xl font-bold font-heading">{t("baseUrlTitle")}</h2>
         <div className="bg-secondary/50 rounded-lg p-4 font-mono text-sm">
           <pre>{API_BASE_URL}</pre>
         </div>
@@ -74,9 +80,9 @@ export default async function ApiDocsPage() {
 
       {/* GitHub API Proxy */}
       <section id="section-github-api-proxy" className="section-github-api-proxy space-y-6">
-        <h2 className="text-3xl font-bold font-heading">GitHub API Proxy</h2>
+        <h2 className="text-3xl font-bold font-heading">{t("proxyTitle")}</h2>
         <p className="text-muted-foreground">
-          Access GitHub API for free using the proxy. Supports user info, repos, search, orgs, gists, and rate limit.
+          {t("proxyDesc")}
         </p>
 
         <div className="border border-border rounded-lg p-6 space-y-4">
@@ -90,36 +96,36 @@ export default async function ApiDocsPage() {
 
           {/* Params table */}
           <div className="space-y-2">
-            <h4 className="font-semibold">Parameters</h4>
-            <div className="bg-secondary/50 rounded-lg overflow-hidden">
+            <h4 className="font-semibold">{t("paramsTitle")}</h4>
+            <div className="bg-secondary/50 rounded-lg overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left px-4 py-2 font-semibold">Param</th>
-                    <th className="text-left px-4 py-2 font-semibold">Required</th>
-                    <th className="text-left px-4 py-2 font-semibold">Description</th>
+                    <th className="text-left px-4 py-2 font-semibold">{t("paramParam")}</th>
+                    <th className="text-left px-4 py-2 font-semibold">{t("paramRequired")}</th>
+                    <th className="text-left px-4 py-2 font-semibold">{t("paramDescription")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr className="border-b border-border/50">
                     <td className="px-4 py-2 font-mono">path</td>
-                    <td className="px-4 py-2">Yes</td>
-                    <td className="px-4 py-2 text-muted-foreground">GitHub API path (see examples below)</td>
+                    <td className="px-4 py-2">{t("yes")}</td>
+                    <td className="px-4 py-2 text-muted-foreground">{t("paramPathDesc")}</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="px-4 py-2 font-mono">q</td>
-                    <td className="px-4 py-2">No</td>
-                    <td className="px-4 py-2 text-muted-foreground">Search query (for search endpoints)</td>
+                    <td className="px-4 py-2">{t("no")}</td>
+                    <td className="px-4 py-2 text-muted-foreground">{t("paramQDesc")}</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="px-4 py-2 font-mono">sort</td>
-                    <td className="px-4 py-2">No</td>
-                    <td className="px-4 py-2 text-muted-foreground">Sort field (stars, updated, created, etc.)</td>
+                    <td className="px-4 py-2">{t("no")}</td>
+                    <td className="px-4 py-2 text-muted-foreground">{t("paramSortDesc")}</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-2 font-mono">per_page</td>
-                    <td className="px-4 py-2">No</td>
-                    <td className="px-4 py-2 text-muted-foreground">Results per page (default: 30, max: 100)</td>
+                    <td className="px-4 py-2">{t("no")}</td>
+                    <td className="px-4 py-2 text-muted-foreground">{t("paramPerPageDesc")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -133,7 +139,7 @@ export default async function ApiDocsPage() {
             <div className="space-y-3">
               {/* Authenticated user */}
               <div className="bg-secondary/30 rounded-lg p-4">
-                <p className="font-mono text-sm mb-2"><code>user</code> — Authenticated user info</p>
+                <p className="font-mono text-sm mb-2"><code>user</code> - {t("exUser")}</p>
                 <div className="bg-secondary/50 rounded p-3 font-mono text-xs overflow-x-auto">
                   <pre>{`GET ${API_BASE_URL}/api/github?path=user
 
@@ -144,7 +150,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
               {/* Public user */}
               <div className="bg-secondary/30 rounded-lg p-4">
-                <p className="font-mono text-sm mb-2"><code>users/{'{username}'}</code> — Public user profile</p>
+                <p className="font-mono text-sm mb-2"><code>users/{'{username}'}</code> - {t("exPublicUser")}</p>
                 <div className="bg-secondary/50 rounded p-3 font-mono text-xs overflow-x-auto">
                   <pre>{`GET ${API_BASE_URL}/api/github?path=user/revyfachryza
 
@@ -155,7 +161,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
               {/* Repos */}
               <div className="bg-secondary/30 rounded-lg p-4">
-                <p className="font-mono text-sm mb-2"><code>user/repos</code> — Authenticated user&apos;s repos</p>
+                <p className="font-mono text-sm mb-2"><code>user/repos</code> - {t("exRepos")}</p>
                 <div className="bg-secondary/50 rounded p-3 font-mono text-xs overflow-x-auto">
                   <pre>{`GET ${API_BASE_URL}/api/github?path=user/repos&per_page=10
 
@@ -166,7 +172,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
               {/* User repos */}
               <div className="bg-secondary/30 rounded-lg p-4">
-                <p className="font-mono text-sm mb-2"><code>users/{'{username}'}/repos</code> — User&apos;s public repos</p>
+                <p className="font-mono text-sm mb-2"><code>users/{'{username}'}/repos</code> - {t("exUserRepos")}</p>
                 <div className="bg-secondary/50 rounded p-3 font-mono text-xs overflow-x-auto">
                   <pre>{`GET ${API_BASE_URL}/api/github?path=user/revyfachryza/repos&sort=updated&per_page=5`}</pre>
                 </div>
@@ -174,7 +180,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
               {/* Search repos */}
               <div className="bg-secondary/30 rounded-lg p-4">
-                <p className="font-mono text-sm mb-2"><code>search/repositories</code> — Search repositories</p>
+                <p className="font-mono text-sm mb-2"><code>search/repositories</code> - {t("exSearchRepos")}</p>
                 <div className="bg-secondary/50 rounded p-3 font-mono text-xs overflow-x-auto">
                   <pre>{`GET ${API_BASE_URL}/api/github?path=search/repositories&q=nextjs+typescript&sort=stars&per_page=10
 
@@ -185,7 +191,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
               {/* Search users */}
               <div className="bg-secondary/30 rounded-lg p-4">
-                <p className="font-mono text-sm mb-2"><code>search/users</code> — Search users</p>
+                <p className="font-mono text-sm mb-2"><code>search/users</code> - {t("exSearchUsers")}</p>
                 <div className="bg-secondary/50 rounded p-3 font-mono text-xs overflow-x-auto">
                   <pre>{`GET ${API_BASE_URL}/api/github?path=search/users&q=revy`}</pre>
                 </div>
@@ -193,7 +199,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
               {/* Orgs */}
               <div className="bg-secondary/30 rounded-lg p-4">
-                <p className="font-mono text-sm mb-2"><code>user/orgs</code> — Authenticated user&apos;s organizations</p>
+                <p className="font-mono text-sm mb-2"><code>user/orgs</code> - {t("exOrgs")}</p>
                 <div className="bg-secondary/50 rounded p-3 font-mono text-xs overflow-x-auto">
                   <pre>{`GET ${API_BASE_URL}/api/github?path=user/orgs`}</pre>
                 </div>
@@ -201,7 +207,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
               {/* Gists */}
               <div className="bg-secondary/30 rounded-lg p-4">
-                <p className="font-mono text-sm mb-2"><code>users/{'{username}'}/gists</code> — User&apos;s gists</p>
+                <p className="font-mono text-sm mb-2"><code>users/{'{username}'}/gists</code> - {t("exGists")}</p>
                 <div className="bg-secondary/50 rounded p-3 font-mono text-xs overflow-x-auto">
                   <pre>{`GET ${API_BASE_URL}/api/github?path=user/revyfachryza/gists&per_page=5`}</pre>
                 </div>
@@ -209,7 +215,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
               {/* Rate limit */}
               <div className="bg-secondary/30 rounded-lg p-4">
-                <p className="font-mono text-sm mb-2"><code>rate_limit</code> — Check API rate limit status</p>
+                <p className="font-mono text-sm mb-2"><code>rate_limit</code> - {t("exRateLimit")}</p>
                 <div className="bg-secondary/50 rounded p-3 font-mono text-xs overflow-x-auto">
                   <pre>{`GET ${API_BASE_URL}/api/github?path=rate_limit`}</pre>
                 </div>
@@ -219,7 +225,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
           {/* Response */}
           <div className="space-y-2">
-            <h4 className="font-semibold">Response Format</h4>
+            <h4 className="font-semibold">{t("responseFormatTitle")}</h4>
             <div className="bg-secondary/50 rounded-lg p-4 font-mono text-sm overflow-x-auto">
               <pre>
 {`{
@@ -240,9 +246,9 @@ curl -H "x-api-key: YOUR_KEY" \\
 
       {/* Playground */}
       <section id="section-code-playground" className="section-code-playground space-y-6">
-        <h2 className="text-3xl font-bold font-heading">Code Playground</h2>
+        <h2 className="text-3xl font-bold font-heading">{t("playgroundTitle")}</h2>
         <p className="text-muted-foreground">
-          Execute code in Go, Rust, or PHP via sandboxed containers. No outbound network from sandbox.
+          {t("playgroundDesc")}
         </p>
 
         <div className="border border-border rounded-lg p-6 space-y-4">
@@ -252,7 +258,7 @@ curl -H "x-api-key: YOUR_KEY" \\
           </div>
 
           <div className="space-y-2">
-            <h4 className="font-semibold">Supported Languages</h4>
+            <h4 className="font-semibold">{t("supportedLanguages")}</h4>
             <div className="flex gap-2">
               <span className="bg-secondary/50 px-3 py-1 rounded text-sm font-mono">go</span>
               <span className="bg-secondary/50 px-3 py-1 rounded text-sm font-mono">rust</span>
@@ -261,7 +267,7 @@ curl -H "x-api-key: YOUR_KEY" \\
           </div>
 
           <div className="space-y-2">
-            <h4 className="font-semibold">Request Body</h4>
+            <h4 className="font-semibold">{t("requestBody")}</h4>
             <div className="bg-secondary/50 rounded-lg p-4 font-mono text-sm overflow-x-auto">
               <pre>
 {`{
@@ -273,7 +279,7 @@ curl -H "x-api-key: YOUR_KEY" \\
           </div>
 
           <div className="space-y-2">
-            <h4 className="font-semibold">Example</h4>
+            <h4 className="font-semibold">{t("example")}</h4>
             <div className="bg-secondary/50 rounded-lg p-4 font-mono text-sm overflow-x-auto">
               <pre>
 {`curl -X POST ${API_BASE_URL}/api/playground \\
@@ -285,7 +291,7 @@ curl -H "x-api-key: YOUR_KEY" \\
           </div>
 
           <div className="space-y-2">
-            <h4 className="font-semibold">Response</h4>
+            <h4 className="font-semibold">{t("response")}</h4>
             <div className="bg-secondary/50 rounded-lg p-4 font-mono text-sm overflow-x-auto">
               <pre>
 {`{
@@ -300,38 +306,38 @@ curl -H "x-api-key: YOUR_KEY" \\
 
       {/* Sandbox Features */}
       <section id="section-sandbox-features" className="section-sandbox-features space-y-4">
-        <h2 className="text-3xl font-bold font-heading">Sandbox Features</h2>
+        <h2 className="text-3xl font-bold font-heading">{t("sandboxTitle")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="border border-border rounded-lg p-4">
             <h3 className="font-semibold mb-2">JavaScript</h3>
-            <p className="text-sm text-muted-foreground">Runs natively in your browser with real fetch and response.</p>
+            <p className="text-sm text-muted-foreground">{t("featJsDesc")}</p>
           </div>
           <div className="border border-border rounded-lg p-4">
             <h3 className="font-semibold mb-2">Python</h3>
-            <p className="text-sm text-muted-foreground">Real CPython via Pyodide (WebAssembly); requests patched to use browser network.</p>
+            <p className="text-sm text-muted-foreground">{t("featPyDesc")}</p>
           </div>
           <div className="border border-border rounded-lg p-4">
             <h3 className="font-semibold mb-2">TypeScript</h3>
-            <p className="text-sm text-muted-foreground">Transpiles to JS via official TS compiler, then runs natively.</p>
+            <p className="text-sm text-muted-foreground">{t("featTsDesc")}</p>
           </div>
           <div className="border border-border rounded-lg p-4">
             <h3 className="font-semibold mb-2">cURL</h3>
-            <p className="text-sm text-muted-foreground">Parses curl commands and executes via server proxy — no CORS restrictions.</p>
+            <p className="text-sm text-muted-foreground">{t("featCurlDesc")}</p>
           </div>
           <div className="border border-border rounded-lg p-4">
-            <h3 className="font-semibold mb-2">Go / Rust / PHP</h3>
-            <p className="text-sm text-muted-foreground">Compiles &amp; runs via glot.io (server-side). No outbound network from sandbox.</p>
+            <h3 className="font-semibold mb-2">{t("goRustPhpTitle")}</h3>
+            <p className="text-sm text-muted-foreground">{t("featGoDesc")}</p>
           </div>
           <div className="border border-border rounded-lg p-4">
-            <h3 className="font-semibold mb-2">Code Persistence</h3>
-            <p className="text-sm text-muted-foreground">Your code stays until you hit Reset. Switching languages preserves your edits.</p>
+            <h3 className="font-semibold mb-2">{t("persistenceTitle")}</h3>
+            <p className="text-sm text-muted-foreground">{t("featPersistenceDesc")}</p>
           </div>
         </div>
       </section>
 
       {/* Errors */}
       <section id="section-error-responses" className="section-error-responses space-y-4">
-        <h2 className="text-3xl font-bold font-heading">Error Responses</h2>
+        <h2 className="text-3xl font-bold font-heading">{t("errorsTitle")}</h2>
         <div className="space-y-3">
           <div className="border border-border rounded-lg p-4">
             <code className="text-red-400 text-sm">401 Unauthorized</code>
@@ -355,19 +361,19 @@ curl -H "x-api-key: YOUR_KEY" \\
 
       {/* Rate Limits */}
       <section id="section-rate-limits" className="section-rate-limits space-y-4">
-        <h2 className="text-3xl font-bold font-heading">Rate Limits</h2>
+        <h2 className="text-3xl font-bold font-heading">{t("rateLimitsTitle")}</h2>
         <p className="text-muted-foreground">
-          Rate limits are enforced per API key on an hourly basis. The response includes GitHub&apos;s rate limit info in <code className="bg-secondary px-1.5 py-0.5 rounded">meta.rateLimit</code>.
+          {t("rateLimitsDesc")}
         </p>
       </section>
 
       {/* Support */}
       <section id="section-support" className="section-support space-y-4">
-        <h2 className="text-3xl font-bold font-heading">Support</h2>
+        <h2 className="text-3xl font-bold font-heading">{t("supportTitle")}</h2>
         <p className="text-muted-foreground">
-          Questions? Contact me through the{" "}
+          {t("supportQuestions")}{" "}
           <Link href="/contact" className="text-accent hover:underline">
-            contact form
+            {t("supportContact")}
           </Link>
           .
         </p>

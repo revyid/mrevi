@@ -384,6 +384,9 @@ export async function translateText(
   from: string,
   to: string
 ): Promise<string | null> {
+  // MyMemory echoes some errors (e.g. "INVALID TARGET LANGUAGE") into
+  // translatedText. Never persist garbage rows for bad locales or failures.
+  if (!(SUPPORTED_LOCALES as readonly string[]).includes(to)) return null;
   try {
     const base =
       process.env.TRANSLATE_API_URL ??
@@ -394,10 +397,20 @@ export async function translateText(
     const res = await fetch(url);
     if (!res.ok) return null;
     const json = (await res.json()) as {
+      responseStatus?: number;
+      responseDetails?: string;
       responseData?: { translatedText?: string };
     };
+    if (json.responseStatus !== undefined && json.responseStatus !== 200) return null;
     const out = json.responseData?.translatedText;
-    return out && out.trim() ? out : null;
+    if (!out || !out.trim()) return null;
+    // MyMemory sometimes wraps headings in <g id="..."> and encodes newlines.
+    const cleaned = out
+      .replace(/<g\b[^>]*>([\s\S]*?)<\/g>/gi, "$1")
+      .replace(/&#10;|&#13;/g, "\n")
+      .replace(/&#9;/g, " ")
+      .trim();
+    return cleaned || null;
   } catch {
     return null;
   }

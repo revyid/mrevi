@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getBlogPost } from "@/app/actions/content";
 import sanitizeHtml from "sanitize-html";
@@ -40,12 +40,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { slug, locale } = await params;
+  setRequestLocale(locale);
   const post = (await getBlogPost(slug, locale)) as BlogPost | null;
   if (!post) return { title: "Post Not Found" };
 
-  const url = `${BASE_URL}/en/blog/${slug}`;
+  const url = `${BASE_URL}/${locale}/blog/${slug}`;
   return {
-    title: `${post.title} — M. Revi Ramadhan`,
+    title: `${post.title} - M. Revi Ramadhan`,
     description: post.excerpt,
     authors: [{ name: "M. Revi Ramadhan", url: BASE_URL }],
     openGraph: {
@@ -80,12 +81,13 @@ export default async function BlogPostPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { slug, locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations("blog");
   const post = (await getBlogPost(slug, locale)) as BlogPost | null;
   if (!post) notFound();
 
   return (
-    <article className="max-w-3xl mx-auto py-8 space-y-8 px-1">
+    <article className="max-w-3xl mx-auto py-8 space-y-8 px-4 sm:px-6 min-w-0 overflow-x-hidden">
       <Link href="/blog">
         <Button variant="ghost" size="sm">
           <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -100,13 +102,13 @@ export default async function BlogPostPage({
           <Badge variant="secondary">{post.date}</Badge>
           <span className="text-sm text-muted-foreground">{post.read_time}</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-heading leading-tight">{post.title}</h1>
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-heading leading-tight break-words">{post.title}</h1>
         <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">{post.excerpt}</p>
       </div>
 
       <Separator />
 
-      <div className="prose prose-invert max-w-none prose-sm sm:prose-base">
+      <div className="prose prose-invert max-w-none prose-sm sm:prose-base [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_code]:break-words [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_img]:max-w-full [&_img]:h-auto">
         {post.content ? (
           <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content, SANITIZE_OPTIONS) }} />
         ) : (

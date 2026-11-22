@@ -43,7 +43,7 @@ export function AppShell({ children, profileSettings = {}, locale }: AppShellPro
   }, [pathname]);
 
   // pathname will be like /en/admin or /id/profile — strip the locale prefix for matching
-  const withoutLocale = pathname.replace(/^\/(en|id)/, "") || "/";
+  const withoutLocale = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "") || "/";
   const showSidebar = !NO_SIDEBAR_SEGMENTS.some((seg) => withoutLocale.startsWith(seg));
   const isRoot = withoutLocale === "/";
 

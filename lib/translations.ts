@@ -410,6 +410,7 @@ export async function translateText(
       .replace(/&#10;|&#13;/g, "\n")
       .replace(/&#9;/g, " ")
       .trim();
+    if (/MYMEMORY WARNING|INVALID TARGET LANGUAGE|QUERY LENGTH LIMIT/i.test(cleaned)) return null;
     return cleaned || null;
   } catch {
     return null;

@@ -23,21 +23,14 @@ export function TrafficBeacon({ site }: { site: "porto" | "store" | "admin" | "a
       referrer: typeof document !== "undefined" ? document.referrer || null : null,
     });
 
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-        const blob = new Blob([payload], { type: "application/json" });
-        navigator.sendBeacon(COLLECTOR_URL, blob);
-      } else {
-        fetch(COLLECTOR_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: payload,
-          keepalive: true,
-        }).catch(() => {});
-      }
-    } catch {
-      // Never impact UX if telemetry fails
-    }
+    fetch(COLLECTOR_URL, {
+      method: "POST",
+      mode: "cors",
+      credentials: "omit",
+      headers: { "Content-Type": "text/plain" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
   }, [pathname, site]);
 
   return null;

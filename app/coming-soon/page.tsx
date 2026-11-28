@@ -8,7 +8,7 @@ export default function ComingSoonPage() {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
         <style>{`
@@ -37,7 +37,7 @@ export default function ComingSoonPage() {
           body {
             background: var(--bg);
             color: var(--fg);
-            font-family: 'Inter Tight', system-ui, sans-serif;
+            font-family: 'Inter', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
             min-height: 100vh;
             padding: 2rem;
@@ -66,7 +66,7 @@ export default function ComingSoonPage() {
           .dots span:nth-child(3) { animation-delay: 0.3s; }
           @keyframes hello-dp { 0%,100%{opacity:0.2;filter:blur(2px)} 40%{opacity:1;filter:none} }
           h1 {
-            font-family: 'Instrument Serif', ui-serif, Georgia, serif;
+            font-family: 'Poppins', system-ui, sans-serif;
             font-size: clamp(3.5rem, 11vw, 7rem);
             font-weight: 400;
             line-height: 0.98;

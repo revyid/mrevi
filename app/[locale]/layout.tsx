@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter_Tight, Instrument_Serif } from "next/font/google";
+import { Inter, Poppins } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -20,17 +20,15 @@ import "../globals.css";
 // The shared layout reads cookies and Supabase on every request; prerendering it without env fails.
 export const dynamic = "force-dynamic";
 
-const sans = Inter_Tight({
-  variable: "--font-inter-tight",
+const sans = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
   display: "swap",
 });
-const serif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+const serif = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 

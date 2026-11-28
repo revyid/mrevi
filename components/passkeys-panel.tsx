@@ -68,7 +68,7 @@ export function PasskeysPanel() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading">Passkeys</CardTitle>
+        <CardTitle className="font-sans font-medium">Passkeys</CardTitle>
         <CardDescription>
           Sign in with fingerprint, Face ID, or Windows Hello — no password needed.
         </CardDescription>

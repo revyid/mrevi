@@ -112,7 +112,7 @@ export function TotpPanel() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading">Two-factor authentication</CardTitle>
+          <CardTitle className="font-sans font-medium">Two-factor authentication</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
@@ -128,7 +128,7 @@ export function TotpPanel() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading">Two-factor authentication</CardTitle>
+          <CardTitle className="font-sans font-medium">Two-factor authentication</CardTitle>
           <CardDescription>
             Save these recovery codes somewhere safe — each can be used once to sign in if you lose your authenticator app.
           </CardDescription>
@@ -157,7 +157,7 @@ export function TotpPanel() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading">Two-factor authentication</CardTitle>
+          <CardTitle className="font-sans font-medium">Two-factor authentication</CardTitle>
           <CardDescription>
             Scan the QR code with Google Authenticator (or any TOTP app), then enter the 6-digit code to confirm.
           </CardDescription>
@@ -194,7 +194,7 @@ export function TotpPanel() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading">Two-factor authentication</CardTitle>
+        <CardTitle className="font-sans font-medium">Two-factor authentication</CardTitle>
         <CardDescription>
           Add an extra layer of security with an authenticator app.
         </CardDescription>

@@ -30,28 +30,28 @@ export default async function ToolsPage({ params }: { params: Promise<{ locale: 
     <div className="space-y-16 lg:space-y-24 w-full">
       <ScrollReveal>
         <section id="section-tools-intro" className="section-tools-intro pt-8 pb-4">
-          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[90px] font-bold uppercase leading-[0.95] tracking-tight font-heading text-center lg:text-left">
+          <h1 className="serif text-5xl sm:text-6xl md:text-7xl lg:text-[84px] leading-[0.98] text-center lg:text-left">
             <span className="block">{t("title")}</span>
-            <span className="block text-muted-foreground/20">{t("titleSub")}</span>
+            <em className="block">{t("titleSub")}</em>
           </h1>
         </section>
       </ScrollReveal>
 
       <ScrollReveal>
-        <section id="section-tools-list" className="section-tools-list grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <section id="section-tools-list" className="section-tools-list grid grid-cols-1 sm:grid-cols-2 gap-3">
           {tools.map((tool: Record<string, unknown>) => (
             <a
               key={tool.id as string}
               href={tool.href as string}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-4 p-4 rounded-lg hover:bg-white/[0.03] hover:pl-5 transition-[background-color,padding-left] duration-300 ease-[var(--hello-out)]"
+              className="group flex items-center gap-4 p-4 rounded-2xl border border-border bg-card [@media(hover:hover)]:hover:border-input [@media(hover:hover)]:hover:bg-muted transition-[border-color,background-color] duration-[400ms] ease-hello"
             >
-              <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+              <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-border">
                 <img src={tool.icon as string} alt={tool.name as string} className="w-full h-full object-cover" loading="lazy" />
               </div>
               <div>
-                <h3 className="font-semibold text-[14px] sm:text-[16px] group-hover:text-primary transition-colors duration-300 ease-[var(--hello-out)] font-heading">
+                <h3 className="font-sans font-medium text-[14px] sm:text-[16px] text-foreground">
                   {tool.name as string}
                 </h3>
                 <p className="text-muted-foreground text-[12px] sm:text-[14px] mt-0.5">{tool.category as string}</p>

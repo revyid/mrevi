@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
+import { Menu } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -13,9 +14,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { LocaleDropdown } from "@/components/locale-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const defaultNavLinks = [
   { href: "/", label: "Home", tkey: "home", icon: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10", is_visible: true },
@@ -83,10 +93,10 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
     [navLinks]
   );
 
-  // Strip /{locale} prefix for accurate root/route comparison
   const barePathname = pathname.replace(/^\/(en|id|fr|es|de)(?=\/|$)/, "") || "/";
 
   const [activeHash, setActiveHash] = useState<string>("");
+  const [mobileOpen, setMobileOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const hlRef = useRef<HTMLSpanElement>(null);
 
@@ -170,7 +180,7 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
       return;
     }
     const hidden = hl.style.opacity !== "1";
-    if (hidden) hl.style.transition = "opacity 280ms cubic-bezier(0.16, 1, 0.3, 1)";
+    if (hidden) hl.style.transition = "opacity 350ms var(--hello-out)";
     hl.style.width = `${target.offsetWidth}px`;
     hl.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
     void hl.offsetWidth;
@@ -194,21 +204,38 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
   }, [syncToActive, barePathname, activeHash, locale]);
 
   async function handleLogout() {
+    setMobileOpen(false);
     await logout();
   }
 
   return (
-    <nav className="flex items-center gap-1.5 px-2.5 py-2 rounded-full border border-white/10 bg-[#0c0c0d]/80 backdrop-blur-xl max-w-[calc(100vw-1.5rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div ref={containerRef} className="relative flex items-center gap-1" onMouseLeave={syncToActive}>
+    <nav
+      aria-label="Primary"
+      className="flex items-center gap-2 rounded-full border border-border bg-background px-2 py-2 pl-5 max-w-[calc(100vw-1.5rem)]"
+    >
+      <Link
+        href="/"
+        onClick={() => setActiveHash("")}
+        className="serif text-[26px] leading-none text-foreground shrink-0 pr-2"
+      >
+        revy<em className="fade">.</em>
+      </Link>
+
+      {/* Desktop links with gliding hover pill */}
+      <div
+        ref={containerRef}
+        className="relative hidden sm:flex items-center gap-0.5"
+        onMouseLeave={syncToActive}
+      >
         <span
           ref={hlRef}
           aria-hidden="true"
           style={{
             opacity: 0,
             transition:
-              "transform 480ms cubic-bezier(0.16, 1, 0.3, 1), width 480ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms cubic-bezier(0.16, 1, 0.3, 1)",
+              "transform 550ms var(--hello-out), width 550ms var(--hello-out), opacity 350ms var(--hello-out)",
           }}
-          className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-white/12"
+          className="hl pointer-events-none absolute inset-y-0 left-0 rounded-full bg-muted"
         />
         {links.map((link) => {
           const isActive = isLinkActive(link.href);
@@ -216,31 +243,21 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
           const tkey = link.tkey || HREF_TKEYS[link.href];
           const label = tkey ? t(tkey) : link.label;
           const linkClass = cn(
-            buttonVariants({ variant: "ghost" }),
-            "relative z-10 h-10 sm:h-11 min-w-10 sm:min-w-11 shrink-0 gap-2 rounded-full px-2.5 sm:px-3 hover:bg-transparent",
-            isActive ? "text-white" : "text-white/65 hover:text-white"
+            "relative z-10 inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] whitespace-nowrap transition-colors duration-[400ms] ease-hello",
+            isActive ? "text-foreground" : "text-subtle [@media(hover:hover)]:hover:text-foreground"
           );
-          const content = (
-            <>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 shrink-0">
-                <path d={link.icon} />
-              </svg>
-              <span className="hidden xl:inline text-sm whitespace-nowrap">{label}</span>
-            </>
-          );
+
           return isExternalUrl(link.href) ? (
             <a
               key={link.href}
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={label}
-              title={label}
               onMouseEnter={(e) => placeHighlightOn(e.currentTarget)}
               onFocus={(e) => placeHighlightOn(e.currentTarget)}
               className={linkClass}
             >
-              {content}
+              {label}
             </a>
           ) : (
             <Link
@@ -248,8 +265,6 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
               href={link.href as any}
               aria-current={isActive ? "page" : undefined}
               data-active={isActive ? "true" : "false"}
-              aria-label={label}
-              title={label}
               onClick={() => {
                 if (hashId) setActiveHash(hashId);
                 else if (link.href === "/") setActiveHash("");
@@ -258,80 +273,198 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
               onFocus={(e) => placeHighlightOn(e.currentTarget)}
               className={linkClass}
             >
-              {content}
+              {label}
             </Link>
           );
         })}
       </div>
 
-      <div className="h-5 w-px shrink-0 bg-white/10 mx-0.5 sm:mx-1" />
+      <div className="hidden sm:block h-4 w-px shrink-0 bg-border mx-0.5" />
 
-      {user ? (
-        <>
-          <LocaleDropdown />
+      {/* Desktop utilities */}
+      <div className="hidden sm:flex items-center gap-1">
+        <LocaleDropdown />
+        <ThemeToggle />
+
+        {user ? (
           <DropdownMenu>
-            <DropdownMenuTrigger aria-label={user.name} className="flex items-center gap-2 p-1.5 rounded-full hover:bg-white/5 transition-colors outline-none shrink-0">
+            <DropdownMenuTrigger
+              aria-label={user.name}
+              className="flex items-center gap-1.5 p-1 rounded-full [@media(hover:hover)]:hover:bg-muted transition-colors duration-[400ms] ease-hello outline-none shrink-0 cursor-pointer"
+            >
               <Avatar className="size-8">
                 <AvatarImage src={user.avatar_url} alt={user.name} />
-                <AvatarFallback className="bg-white/10 text-white text-xs font-medium">
+                <AvatarFallback className="bg-muted text-foreground text-xs font-medium">
                   {getInitials(user.name)}
                 </AvatarFallback>
               </Avatar>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4 text-white/50">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5 text-subtle">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               <div className="px-3 py-2">
-                <p className="text-sm font-medium">{user.name}</p>
+                <p className="text-sm font-medium text-foreground">{user.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {user.role === "admin" ? t("administrator") : t("user")}
                 </p>
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => router.push("/profile")}>
-                <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
                 {t("profile")}
               </DropdownMenuItem>
               {user.role === "admin" && (
                 <DropdownMenuItem onClick={() => (window.location.href = "https://admin.revy.my.id")}>
-                  <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="3" width="7" height="7" />
-                    <rect x="14" y="3" width="7" height="7" />
-                    <rect x="14" y="14" width="7" height="7" />
-                    <rect x="3" y="14" width="7" height="7" />
-                  </svg>
                   {t("admin")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout} className="text-destructive">
-                <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
+              <DropdownMenuItem onClick={handleLogout} variant="destructive">
                 {t("logout")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </>
-      ) : (
-        <>
-          <Link href="/login" aria-label={t("login")} className={cn(buttonVariants({ variant: "ghost" }), "h-10 sm:h-11 min-w-10 sm:min-w-11 shrink-0 rounded-full px-2.5 sm:px-3 flex items-center gap-2 whitespace-nowrap text-white/75 hover:text-white hover:bg-white/5")}>
-            <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-              <polyline points="10 17 15 12 10 7" />
-              <line x1="15" y1="12" x2="3" y2="12" />
-            </svg>
-            <span className="hidden sm:inline text-sm">{t("login")}</span>
+        ) : (
+          <Link
+            href="/login"
+            className={cn(buttonVariants({ variant: "default", size: "sm" }))}
+          >
+            {t("login")}
           </Link>
-          <LocaleDropdown />
-        </>
-      )}
+        )}
+      </div>
+
+      {/* Mobile controls (< 640px) */}
+      <div className="flex sm:hidden items-center gap-1 ml-auto">
+        <ThemeToggle />
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Menu"
+              />
+            }
+          >
+            <Menu className="size-4" />
+          </SheetTrigger>
+          <SheetContent side="right">
+            <SheetHeader>
+              <SheetTitle>
+                revy<em className="fade">.</em>
+              </SheetTitle>
+            </SheetHeader>
+
+            <div className="flex flex-col gap-1 mt-2">
+              {links.map((link) => {
+                const isActive = isLinkActive(link.href);
+                const hashId = getHashId(link.href);
+                const tkey = link.tkey || HREF_TKEYS[link.href];
+                const label = tkey ? t(tkey) : link.label;
+                const itemClass = cn(
+                  "flex items-center justify-between border-b border-border py-3.5 text-base transition-colors duration-[400ms] ease-hello",
+                  isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                );
+
+                return isExternalUrl(link.href) ? (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMobileOpen(false)}
+                    className={itemClass}
+                  >
+                    <span>{label}</span>
+                    <span className="text-xs text-subtle">↗</span>
+                  </a>
+                ) : (
+                  <SheetClose key={link.href} render={<Link href={link.href as any} />}>
+                    <span
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => {
+                        if (hashId) setActiveHash(hashId);
+                        else if (link.href === "/") setActiveHash("");
+                      }}
+                      className={itemClass}
+                    >
+                      <span>{label}</span>
+                      {isActive && <span className="size-1.5 rounded-full bg-foreground" />}
+                    </span>
+                  </SheetClose>
+                );
+              })}
+            </div>
+
+            <div className="mt-auto pt-6 border-t border-border flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2">
+                <LocaleDropdown />
+                <ThemeToggle />
+              </div>
+
+              {user ? (
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-3 py-1">
+                    <Avatar className="size-9">
+                      <AvatarImage src={user.avatar_url} alt={user.name} />
+                      <AvatarFallback className="bg-muted text-foreground text-xs font-medium">
+                        {getInitials(user.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">{user.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {user.role === "admin" ? t("administrator") : t("user")}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        router.push("/profile");
+                      }}
+                    >
+                      {t("profile")}
+                    </Button>
+                    {user.role === "admin" && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => (window.location.href = "https://admin.revy.my.id")}
+                      >
+                        {t("admin")}
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      onClick={handleLogout}
+                    >
+                      {t("logout")}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(buttonVariants({ variant: "default", size: "default" }), "w-full")}
+                >
+                  {t("login")}
+                </Link>
+              )}
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
     </nav>
   );
 }

@@ -47,7 +47,7 @@ export function MatrixLoader({
             height: dotSize,
             borderRadius: "50%",
             background: color,
-            animation: `dmx-pulse 1.1s ease-in-out ${delay}s infinite`,
+            animation: `dmx-pulse 1.1s var(--hello-out2) ${delay}s infinite`,
             opacity: 0.08,
           }}
         />

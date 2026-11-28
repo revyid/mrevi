@@ -45,7 +45,9 @@ export function Preloader({ label = "Loading" }: PreloaderProps) {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const alreadyShown =
-      typeof window !== "undefined" && sessionStorage.getItem(STORAGE_KEY) === "1";
+      typeof window !== "undefined" &&
+      (document.documentElement.hasAttribute("data-hello-seen") ||
+        sessionStorage.getItem(STORAGE_KEY) === "1");
 
     if (reduced || alreadyShown) {
       setMounted(false);
@@ -78,9 +80,7 @@ export function Preloader({ label = "Loading" }: PreloaderProps) {
 
     ITEMS.forEach((item, i) => {
       const t = START + i * STEP;
-      if (i > 0) {
-        later(() => retireWord(i - 1), t - GAP);
-      }
+      if (i > 0) later(() => retireWord(i - 1), t - GAP);
       later(() => showWord(i, item.text, item.name), t + (i > 0 ? GAP : 0));
     });
 
@@ -91,13 +91,13 @@ export function Preloader({ label = "Loading" }: PreloaderProps) {
       document.documentElement.style.overflow = prevOverflow;
       try {
         sessionStorage.setItem(STORAGE_KEY, "1");
+        document.documentElement.setAttribute("data-hello-seen", "");
       } catch {
         // ignore storage errors
       }
       later(() => setMounted(false), 1150);
     }, TOTAL);
 
-    // Linear progress (constant motion should not ease)
     let rafId = 0;
     const t0 = performance.now();
     const tick = (now: number) => {
@@ -106,9 +106,7 @@ export function Preloader({ label = "Loading" }: PreloaderProps) {
       if (fillRef.current) {
         fillRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
       }
-      if (p < 1) {
-        rafId = requestAnimationFrame(tick);
-      }
+      if (p < 1) rafId = requestAnimationFrame(tick);
     };
     rafId = requestAnimationFrame(tick);
 
@@ -130,10 +128,7 @@ export function Preloader({ label = "Loading" }: PreloaderProps) {
     >
       <div className="hello-stage" aria-hidden="true">
         {words.map((word) => (
-          <div
-            key={word.id}
-            className={`hello-word font-heading ${word.state === "in" ? "in" : "out"}`}
-          >
+          <div key={word.id} className={`hello-word ${word.state === "in" ? "in" : "out"}`}>
             {Array.from(word.text).map((ch, idx) => (
               <span
                 key={`${word.id}-${idx}`}

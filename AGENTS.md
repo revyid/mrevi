@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project Overview
 
-Portfolio + CMS untuk M. Revi Ramadhan (revy.my.id). Next.js App Router, Supabase (PostgreSQL), Tailwind v4, shadcn/ui, next-intl (i18n en/id).
+Portfolio + CMS untuk M. Revi Ramadhan (revy.my.id). Next.js App Router, Supabase (PostgreSQL), Tailwind v4, shadcn/ui (Base UI), next-intl (i18n en/id/fr/es/de).
 
 ## Stack
 
@@ -20,8 +20,8 @@ Portfolio + CMS untuk M. Revi Ramadhan (revy.my.id). Next.js App Router, Supabas
 - **Database**: Supabase (PostgreSQL) — akses via `lib/db.ts` (service_role, bypass RLS) & `lib/supabase-client.ts` (browser)
 - **Auth**: SSO terpusat via `api.revy.my.id` — app ini hanya memverifikasi shared JWT (`session` cookie) dan memeriksa row `sessions` agar revoke efektif. BUKAN Supabase Auth
 - **Styling**: Tailwind v4 — konfigurasi di `app/globals.css` (`@theme inline`), TIDAK ada tailwind.config.js
-- **UI**: shadcn/ui (`components/ui/`), `components.json`
-- **i18n**: next-intl (`i18n/`, `messages/en.json`, `messages/id.json`)
+- **UI**: Hello UI Kit di atas shadcn/Base UI (`components/ui/`), `components.json`
+- **i18n**: next-intl (`i18n/`, `messages/*.json`)
 
 ## Struktur Penting
 
@@ -31,14 +31,15 @@ Portfolio + CMS untuk M. Revi Ramadhan (revy.my.id). Next.js App Router, Supabas
 | `app/actions/` | Server actions (admin.ts, auth.ts, biz.ts, content.ts) |
 | `app/api/` | Route handlers (assets, upload, sessions, nav-seed, debug, curl-proxy) |
 | `components/` | Komponen UI (AppShell, ProfileCard, admin/, auth/, og/, ui/) |
+| `docs/design/` | Referensi kanonik `Hello UI Kit.html`, `Hello Preloader.html`, dan `hello.css.sha256` |
 | `lib/` | Utilitas (db.ts, auth.ts, api-client.ts, dotmatrix-*) |
 | `database/` | Semua SQL schema + seed + migrations (Supabase SQL Editor) |
 | `types/database.types.ts` | TypeScript types dari Supabase |
-| `DESIGN.md` | **BACA SEBELUM MENGUBAH UI** — warna, tipografi, layout, token |
+| `DESIGN.md` | **BACA SEBELUM MENGUBAH UI** — ringkasan Hello UI Kit, warna, tipografi, layout, token |
 
 ## Aturan Kunci
 
-1. **Design**: Baca `DESIGN.md` dulu sebelum menyentuh UI. Sistem monokrom + aksen orange `#f46c38`. Jangan hardcode warna baru — tambah token di `globals.css`.
+1. **Design**: Baca `DESIGN.md` dulu sebelum menyentuh UI. Hello: monokrom hangat (`#f3f1ec` / `#0c0c0d`); oranye `#f46c38` (`--accent-brand`) hanya untuk pill role (`.pill-wrapper`) dan `.skip-link`. Jangan hardcode warna baru — gunakan token di `app/globals.css` (blok `HELLO:BEGIN…HELLO:END` jangan diubah per-repo).
 2. **Database**: Semua SQL ada di `database/`. Jangan buat file SQL baru di root. `unified-schema.sql` = schema lengkap; `migrations/` = perubahan inkremental.
 3. **Auth**: Custom auth (bukan Supabase Auth). Jangan pindah ke Supabase Auth tanpa persetujuan.
 4. **i18n**: Semua teks user-facing lewat next-intl (`getTranslations`). Jangan hardcode string di komponen.

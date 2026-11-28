@@ -1,20 +1,23 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import * as React from "react";
 import { cn } from "@/lib/utils";
 
 let sharedObserver: IntersectionObserver | null = null;
+const callbacks = new WeakMap<Element, () => void>();
 
-function getSharedObserver(): IntersectionObserver | null {
-  if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
-    return null;
-  }
+function getObserver(): IntersectionObserver | null {
+  if (typeof window === "undefined" || !("IntersectionObserver" in window)) return null;
   if (!sharedObserver) {
     sharedObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            entry.target.classList.add("in");
+            const cb = callbacks.get(entry.target);
+            if (cb) {
+              cb();
+              callbacks.delete(entry.target);
+            }
             sharedObserver?.unobserve(entry.target);
           }
         }
@@ -25,46 +28,51 @@ function getSharedObserver(): IntersectionObserver | null {
   return sharedObserver;
 }
 
-export interface ScrollRevealProps {
-  children: ReactNode;
+export function ScrollReveal({
+  children,
+  className,
+  delay = 0,
+  immediate = false,
+}: {
+  children: React.ReactNode;
   className?: string;
-  /** Optional transition delay in milliseconds */
   delay?: number;
-}
+  immediate?: boolean;
+}) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [shown, setShown] = React.useState(immediate);
 
-export function ScrollReveal({ children, className, delay }: ScrollRevealProps) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
+  React.useEffect(() => {
+    if (immediate) return;
     const el = ref.current;
     if (!el) return;
-
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReduced) {
-      el.classList.add("in");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(true);
       return;
     }
-
-    const observer = getSharedObserver();
-    if (!observer) {
-      el.classList.add("in");
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.96) {
+      setShown(true);
       return;
     }
-
-    observer.observe(el);
+    const obs = getObserver();
+    if (!obs) {
+      setShown(true);
+      return;
+    }
+    callbacks.set(el, () => setShown(true));
+    obs.observe(el);
     return () => {
-      observer.unobserve(el);
+      callbacks.delete(el);
+      obs.unobserve(el);
     };
-  }, []);
+  }, [immediate]);
 
   return (
     <div
       ref={ref}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
-      className={cn("hello-rv", className)}
+      style={{ "--d": Number((delay / 90).toFixed(2)) } as React.CSSProperties}
+      className={cn("rv", shown && "in", className)}
     >
       {children}
     </div>

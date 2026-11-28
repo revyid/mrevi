@@ -23,6 +23,8 @@ export function TrafficBeacon({ site }: { site: "porto" | "store" | "admin" | "a
       referrer: typeof document !== "undefined" ? document.referrer || null : null,
     });
 
+    // Use text/plain + credentials: omit so the browser sends a simple CORS
+    // request with zero preflight (fixes silent sendBeacon drops on Android/iOS).
     fetch(COLLECTOR_URL, {
       method: "POST",
       mode: "cors",

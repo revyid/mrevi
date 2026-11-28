@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Spinner } from "@/components/ui/spinner";
-import { submitContactForm } from "@/app/actions/content";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { submitContactForm } from "@/app/actions/content";
+import { Field } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type FieldErrors = Partial<Record<"name" | "email" | "message" | "server", string>>;
 
@@ -36,27 +45,10 @@ export function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [budget, setBudget] = useState("");
-  const [budgetOpen, setBudgetOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const ddRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (ddRef.current && !ddRef.current.contains(e.target as Node)) setBudgetOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setBudgetOpen(false);
-    };
-    document.addEventListener("click", onDocClick);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("click", onDocClick);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -85,15 +77,15 @@ export function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="animate-panel-enter text-center py-12 space-y-4 rounded-[22px] border border-white/10 px-6" role="status">
-        <p className="text-xl font-heading font-medium text-[#f3f1ec]">{t("thankYou")}</p>
-        <p className="text-sm text-[#77756f]">{t("sentDesc")}</p>
-        <button type="button" className="hello-btn" onClick={() => setSubmitted(false)}>
-          <span className="hello-roll">
-            <span className="l">{t("sendAnother")}</span>
-            <span className="l2" aria-hidden="true">{t("sendAnother")}</span>
-          </span>
-        </button>
+      <div
+        className="text-center py-12 space-y-4 rounded-3xl border border-border bg-card px-6"
+        role="status"
+      >
+        <p className="serif text-[32px] leading-[1.1] text-foreground">{t("thankYou")}</p>
+        <p className="text-sm text-muted-foreground">{t("sentDesc")}</p>
+        <Button type="button" variant="outline" onClick={() => setSubmitted(false)}>
+          {t("sendAnother")}
+        </Button>
       </div>
     );
   }
@@ -103,136 +95,85 @@ export function ContactForm() {
   return (
     <form className="space-y-7" onSubmit={handleSubmit} noValidate>
       {errors.server && (
-        <p role="alert" className="animate-panel-enter text-sm text-red-400 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3">
-          {errors.server}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>{errors.server}</AlertDescription>
+        </Alert>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div>
-          <div className="hello-field">
-            <input
-              id="contact-name"
-              name="name"
-              autoComplete="name"
-              placeholder=" "
-              aria-invalid={!!errors.name}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-            <label htmlFor="contact-name">{t("nameLabel")} *</label>
-          </div>
-          {errors.name && <span className="block text-xs text-red-400 mt-1.5">{errors.name}</span>}
-        </div>
-
-        <div>
-          <div className="hello-field">
-            <input
-              id="contact-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder=" "
-              aria-invalid={!!errors.email}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-            <label htmlFor="contact-email">{t("emailLabel")} *</label>
-          </div>
-          {errors.email && <span className="block text-xs text-red-400 mt-1.5">{errors.email}</span>}
-        </div>
-      </div>
-
-      {/* Exact Hello UI Kit underline dropdown with frosted blur menu */}
-      <div ref={ddRef} className="relative pt-5">
-        <button
-          type="button"
-          id="contact-budget"
-          aria-haspopup="listbox"
-          aria-expanded={budgetOpen}
-          onClick={() => setBudgetOpen((o) => !o)}
-          className="w-full flex items-center justify-between border-b border-white/25 py-2.5 text-left text-[15px] transition-colors duration-300 ease-[var(--hello-out)] hover:border-white/50 focus-visible:outline-none focus-visible:border-[#f3f1ec]"
-        >
-          <span className={selectedBudgetLabel ? "text-[#f3f1ec]" : "text-[#77756f]"}>
-            {selectedBudgetLabel || t("budget")}
-          </span>
-          <span
-            aria-hidden="true"
-            className={`text-xs text-[#77756f] transition-transform duration-400 ease-[var(--hello-out)] ${
-              budgetOpen ? "rotate-180 text-[#f3f1ec]" : ""
-            }`}
-          >
-            ▾
-          </span>
-        </button>
-
-        <div
-          role="listbox"
-          className={`hello-menu absolute left-0 right-0 top-[calc(100%+10px)] z-40 origin-top ${
-            budgetOpen
-              ? "opacity-100 translate-y-0 scale-100 visible pointer-events-auto"
-              : "opacity-0 -translate-y-2 scale-[0.98] invisible pointer-events-none"
-          }`}
-        >
-          {budgetOptions.map((opt) => {
-            const active = budget === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="option"
-                aria-selected={active}
-                onClick={() => {
-                  setBudget(opt.value);
-                  setBudgetOpen(false);
-                }}
-                className="w-full flex items-center justify-between rounded-[10px] px-3 py-2.5 text-sm text-[#f3f1ec] transition-colors duration-200 hover:bg-white/[0.08]"
-              >
-                <span>{opt.label}</span>
-                {active && <span className="text-xs text-[#f3f1ec]">✓</span>}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div>
-        <div className="hello-field">
-          <textarea
-            id="contact-message"
-            name="message"
+        <Field id="contact-name" label={`${t("nameLabel")} *`} error={errors.name}>
+          <input
+            id="contact-name"
+            name="name"
+            autoComplete="name"
             placeholder=" "
-            aria-invalid={!!errors.message}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? "contact-name-error" : undefined}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             required
-            rows={4}
           />
-          <label htmlFor="contact-message">{t("messageLabel")} *</label>
-        </div>
-        {errors.message && <span className="block text-xs text-red-400 mt-1.5">{errors.message}</span>}
+        </Field>
+
+        <Field id="contact-email" label={`${t("emailLabel")} *`} error={errors.email}>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder=" "
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? "contact-email-error" : undefined}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </Field>
       </div>
+
+      <div className="pt-2">
+        <Select value={budget} onValueChange={(v) => setBudget(v ?? "")}>
+          <SelectTrigger
+            id="contact-budget"
+            aria-label={t("budget")}
+            className="w-full rounded-none border-0 border-b border-input px-0 py-2.5 text-base"
+          >
+            <SelectValue placeholder={t("budget")}>
+              {selectedBudgetLabel || t("budget")}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {budgetOptions.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Field id="contact-message" label={`${t("messageLabel")} *`} error={errors.message}>
+        <textarea
+          id="contact-message"
+          name="message"
+          placeholder=" "
+          aria-invalid={!!errors.message}
+          aria-describedby={errors.message ? "contact-message-error" : undefined}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          required
+          rows={4}
+        />
+      </Field>
 
       <div aria-hidden="true" className="hidden">
         <label htmlFor="contact-website">Website</label>
         <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <button type="submit" disabled={submitting} className="hello-btn hello-btn-primary w-full sm:w-auto min-w-[190px]">
-        {submitting ? (
-          <span className="inline-flex items-center gap-2">
-            <Spinner aria-hidden="true" className="size-4" />
-            {t("sending")}
-          </span>
-        ) : (
-          <span className="hello-roll">
-            <span className="l">{t("submit")}</span>
-            <span className="l2" aria-hidden="true">{t("submit")}</span>
-          </span>
-        )}
-      </button>
+      <Button type="submit" variant="default" loading={submitting} className="w-full sm:w-auto min-w-[190px]">
+        {t("submit")}
+      </Button>
     </form>
   );
 }

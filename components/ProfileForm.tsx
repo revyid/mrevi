@@ -359,7 +359,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
   return (
     <div className="max-w-5xl mx-auto py-8 flex flex-col gap-6">
       <div>
-        <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[90px] font-bold uppercase leading-[0.95] tracking-tight font-heading">
+        <h1 className="serif text-5xl sm:text-6xl md:text-7xl lg:text-[84px] leading-[0.98]">
           <span className="block">MY</span>
           <span className="block text-muted-foreground/20">PROFILE</span>
         </h1>
@@ -383,7 +383,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               <AvatarFallback className="text-2xl font-bold">{getInitials(name)}</AvatarFallback>
             </Avatar>
             <div className="flex-1">
-              <h2 className="text-xl font-bold font-heading">{name || "No name"}</h2>
+              <h2 className="font-sans text-xl font-medium">{name || "No name"}</h2>
               <p className="text-sm text-muted-foreground">{profile.email}</p>
               <div className="flex items-center gap-2 mt-2">
                 <Badge variant={profile.role === "admin" ? "default" : "secondary"}>{profile.role}</Badge>

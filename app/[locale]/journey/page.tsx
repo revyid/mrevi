@@ -30,9 +30,9 @@ export default async function JourneyPage({ params }: { params: Promise<{ locale
     <div className="space-y-16 lg:space-y-24 w-full">
       <ScrollReveal>
         <section id="section-journey-intro" className="section-journey-intro pt-8 pb-4">
-          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[90px] font-bold uppercase leading-[0.95] tracking-tight font-heading text-center lg:text-left">
+          <h1 className="serif text-5xl sm:text-6xl md:text-7xl lg:text-[84px] leading-[0.98] text-center lg:text-left">
             <span className="block">{t("title")}</span>
-            <span className="block text-muted-foreground/20">{t("titleSub")}</span>
+            <em className="block">{t("titleSub")}</em>
           </h1>
         </section>
       </ScrollReveal>
@@ -42,20 +42,20 @@ export default async function JourneyPage({ params }: { params: Promise<{ locale
           {experiences.map((e: Record<string, unknown>) => (
             <div
               key={e.id as string}
-              className="group flex flex-col gap-3 py-6 first:pt-0 last:pb-0 rounded-lg px-2 -mx-2 hover:bg-white/[0.03] hover:pl-4 transition-[background-color,padding-left] duration-300 ease-[var(--hello-out)]"
+              className="group flex flex-col gap-3 py-6 first:pt-0 last:pb-0 rounded-lg px-2.5 -mx-2.5 [@media(hover:hover)]:hover:bg-muted [@media(hover:hover)]:hover:pl-5 transition-[background-color,padding-left] duration-[400ms] ease-hello"
             >
               <div className="flex items-start gap-4">
-                <div className="shrink-0 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-[opacity,transform] duration-300 ease-[var(--hello-out)] mt-1">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="#f46c38" className="transform -rotate-45">
+                <div className="shrink-0 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-[opacity,transform] duration-[400ms] ease-hello mt-1">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="transform -rotate-45 text-foreground">
                     <path d="M15 5l-1.41 1.41L18.17 11H2v2h16.17l-4.59 4.59L15 19l7-7-7-7z" />
                   </svg>
                 </div>
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                    <h3 className="font-semibold text-[22px] sm:text-[24px] text-foreground font-heading">{e.company as string}</h3>
-                    <p className="text-muted-foreground text-[14px] sm:text-[16px] shrink-0">{e.period as string}</p>
+                    <h3 className="font-sans font-medium text-[18px] sm:text-[22px] text-foreground">{e.company as string}</h3>
+                    <p className="text-muted-foreground text-[14px] shrink-0 tabular-nums">{e.period as string}</p>
                   </div>
-                  <p className="text-muted-foreground text-[15px] sm:text-[16px] leading-relaxed">{e.description as string}</p>
+                  <p className="text-muted-foreground text-[15px] leading-relaxed">{e.description as string}</p>
                 </div>
               </div>
             </div>

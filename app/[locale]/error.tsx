@@ -22,7 +22,7 @@ export default function LocaleError({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-8 bg-background">
       <div className="max-w-md w-full text-center space-y-6">
         <DotmHex5 size={42} bloom className="mx-auto" />
-        <h1 className="text-6xl font-bold font-heading">
+        <h1 className="serif text-6xl leading-none">
           <span className="block">OOPS</span>
           <span className="block text-muted-foreground/20">SOMETHING BROKE</span>
         </h1>

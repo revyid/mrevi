@@ -1,9 +1,8 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { CheckIcon, LanguagesIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,7 +33,6 @@ export function useLocaleSwitch() {
   return { locale, switchTo };
 }
 
-/** EN/ID entries to drop inside any DropdownMenuContent; active locale checked. */
 export function LocaleMenuItems() {
   const { locale, switchTo } = useLocaleSwitch();
   return (
@@ -46,9 +44,9 @@ export function LocaleMenuItems() {
             key={code}
             onClick={() => switchTo(code)}
             aria-current={active ? "true" : undefined}
-            className={active ? "font-semibold" : undefined}
+            className={active ? "font-medium" : undefined}
           >
-            {active && <CheckIcon className="size-4 mr-1" aria-hidden="true" />}
+            {active && <CheckIcon className="size-3.5 mr-1" aria-hidden="true" />}
             <span className={active ? undefined : "ml-5"}>{label} — {name}</span>
           </DropdownMenuItem>
         );
@@ -57,14 +55,13 @@ export function LocaleMenuItems() {
   );
 }
 
-/** Standalone language dropdown for the not-logged-in nav state. */
 export function LocaleDropdown() {
   const t = useTranslations("nav");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={t("language")}
-        className="flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-white/50 hover:text-white hover:bg-white/5 transition-colors outline-none"
+        className="flex size-9 items-center justify-center rounded-full text-subtle transition-colors duration-[400ms] ease-hello cursor-pointer outline-none [@media(hover:hover)]:hover:text-foreground [@media(hover:hover)]:hover:bg-muted"
       >
         <LanguagesIcon className="size-4" aria-hidden="true" />
       </DropdownMenuTrigger>

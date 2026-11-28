@@ -17,7 +17,7 @@ export default function GlobalError({ error, reset }: ErrorBoundaryProps) {
   }, [error]);
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* dotmatrix-loader.css is loaded from public since this page has no layout */}
         <link rel="stylesheet" href="/dotmatrix-loader.css" />
@@ -25,7 +25,7 @@ export default function GlobalError({ error, reset }: ErrorBoundaryProps) {
       <body className="min-h-screen bg-background text-foreground font-sans flex items-center justify-center p-8">
         <div className="max-w-md w-full text-center space-y-6">
           <DotmHex5 size={42} bloom className="mx-auto" />
-          <h1 className="text-6xl font-bold font-heading">
+          <h1 className="serif text-6xl leading-none">
             <span className="block">ERROR</span>
             <span className="block text-muted-foreground/20">OCCURRED</span>
           </h1>

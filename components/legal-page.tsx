@@ -16,14 +16,14 @@ export async function LegalPage({ locale, ns }: { locale: string; ns: "privacy" 
   return (
     <article className="max-w-2xl mx-auto space-y-8">
       <header className="space-y-3">
-        <h1 className="text-3xl sm:text-4xl font-bold uppercase tracking-tight font-heading">{t("title")}</h1>
+        <h1 className="serif text-4xl sm:text-5xl leading-[1.05]">{t("title")}</h1>
         <p className="text-muted-foreground text-sm">{tCommon("contactIntro")}</p>
       </header>
       {sections.map((s) => {
         const slug = s.h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
         return (
           <section key={s.h} id={slug} className={`legal-section legal-section--${slug} space-y-2`}>
-          <h2 className="font-semibold text-lg font-heading">{s.h}</h2>
+          <h2 className="font-sans font-medium text-lg">{s.h}</h2>
           {s.p.split("\n").map((line, i) => (
             <p key={i} className="text-muted-foreground leading-relaxed">{line}</p>
           ))}

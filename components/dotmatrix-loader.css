@@ -135,9 +135,9 @@
 
 /* Inactive off-cells (Base also sets inline opacity/animation:none so keyframes cannot win). */
 .dmx-dot.dmx-inactive {
-  opacity: 0 !important;
+  opacity: 0;
   --dmx-bloom-level: 0;
-  animation: none !important;
+  animation: none;
   visibility: hidden;
   pointer-events: none;
   filter: none;
@@ -150,7 +150,7 @@
 }
 
 .dmx-ripple-echo {
-  animation: dmx-ripple-echo calc(var(--dmx-cycle) * var(--dmx-speed, 1)) ease-in-out infinite;
+  animation: dmx-ripple-echo calc(var(--dmx-cycle) * var(--dmx-speed, 1)) var(--hello-out2) infinite;
   animation-delay: calc(
     (var(--dmx-ripple-ring, 0) * 0.14 + var(--dmx-ripple-parity, 0) * 0.03) *
       var(--dmx-cycle) *
@@ -159,21 +159,21 @@
 }
 
 .dmx-center-origin-ripple {
-  animation: dmx-center-origin-ripple calc(var(--dmx-cycle) * var(--dmx-speed, 1)) ease-in-out infinite;
+  animation: dmx-center-origin-ripple calc(var(--dmx-cycle) * var(--dmx-speed, 1)) var(--hello-out2) infinite;
   animation-delay: calc(
     var(--dmx-center-ripple-ring, 0) * 0.16 * var(--dmx-cycle) * var(--dmx-speed, 1)
   );
 }
 
 .dmx-collapse {
-  animation: dmx-collapse calc(var(--dmx-cycle) * 0.2 * var(--dmx-speed, 1)) ease-in forwards;
+  animation: dmx-collapse calc(var(--dmx-cycle) * 0.2 * var(--dmx-speed, 1)) var(--hello-out2) forwards;
   animation-delay: calc(
     (4 - var(--dmx-manhattan, 0)) * 0.032 * var(--dmx-cycle) * var(--dmx-speed, 1)
   );
 }
 
 .dmx-hover-ripple {
-  animation: dmx-hover-ripple calc(var(--dmx-cycle) * var(--dmx-speed, 1)) ease-in-out infinite;
+  animation: dmx-hover-ripple calc(var(--dmx-cycle) * var(--dmx-speed, 1)) var(--hello-out2) infinite;
   animation-delay: calc(var(--dmx-distance, 0) * 0.127 * var(--dmx-cycle) * var(--dmx-speed, 1));
 }
 
@@ -213,7 +213,7 @@
 }
 
 .dmx-center-ripple-3 {
-  animation: dmx-center-origin-ripple calc(0.82 * var(--dmx-cycle) * var(--dmx-speed, 1)) ease-in-out infinite;
+  animation: dmx-center-origin-ripple calc(0.82 * var(--dmx-cycle) * var(--dmx-speed, 1)) var(--hello-out2) infinite;
   animation-delay: calc(
     var(--dmx-center-ripple-ring, 0) * 0.11 * var(--dmx-cycle) * var(--dmx-speed, 1)
   );
@@ -242,7 +242,7 @@
 }
 
 .dmx-ripple-echo-3 {
-  animation: dmx-ripple-echo calc(1.06 * var(--dmx-cycle) * var(--dmx-speed, 1)) ease-in-out infinite;
+  animation: dmx-ripple-echo calc(1.06 * var(--dmx-cycle) * var(--dmx-speed, 1)) var(--hello-out2) infinite;
   animation-delay: calc(
     (var(--dmx-ripple-ring, 0) * 0.1 + var(--dmx-ripple-parity, 0) * 0.02) *
       var(--dmx-cycle) *

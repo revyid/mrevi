@@ -37,35 +37,69 @@ export function ThemeProvider({ theme }: ThemeProviderProps) {
     const root = document.documentElement;
     root.classList.add("theme-changing");
 
-    if (theme.theme_background) root.style.setProperty("--background", hexToOklch(theme.theme_background));
-    if (theme.theme_foreground) root.style.setProperty("--foreground", hexToOklch(theme.theme_foreground));
+    const bg = theme.theme_background ? hexToOklch(theme.theme_background) : null;
+    const fg = theme.theme_foreground ? hexToOklch(theme.theme_foreground) : null;
+
+    if (bg) root.style.setProperty("--background", bg);
+    if (fg) {
+      root.style.setProperty("--foreground", fg);
+      root.style.setProperty("--muted-foreground", `color-mix(in oklch, ${fg} 68%, ${bg ?? "var(--background)"})`);
+      root.style.setProperty("--subtle", `color-mix(in oklch, ${fg} 50%, ${bg ?? "var(--background)"})`);
+      root.style.setProperty("--ring", fg);
+      if (!theme.theme_border) {
+        root.style.setProperty("--input", `color-mix(in oklch, ${fg} 26%, transparent)`);
+      }
+    }
     if (theme.theme_card) {
-      root.style.setProperty("--card", hexToOklch(theme.theme_card));
-      root.style.setProperty("--card-foreground", hexToOklch(theme.theme_foreground || "#fafafa"));
-      root.style.setProperty("--popover", hexToOklch(theme.theme_card));
-      root.style.setProperty("--popover-foreground", hexToOklch(theme.theme_foreground || "#fafafa"));
+      const card = hexToOklch(theme.theme_card);
+      root.style.setProperty("--card", card);
+      root.style.setProperty("--popover", card);
+      if (fg) {
+        root.style.setProperty("--card-foreground", fg);
+        root.style.setProperty("--popover-foreground", fg);
+      }
     }
     if (theme.theme_primary) {
-      root.style.setProperty("--primary", hexToOklch(theme.theme_primary));
-      root.style.setProperty("--secondary-foreground", hexToOklch(theme.theme_primary));
+      const primary = hexToOklch(theme.theme_primary);
+      root.style.setProperty("--primary", primary);
+      root.style.setProperty("--secondary-foreground", primary);
     }
     if (theme.theme_muted) {
-      root.style.setProperty("--muted", hexToOklch(theme.theme_muted));
-      root.style.setProperty("--secondary", hexToOklch(theme.theme_muted));
+      const muted = hexToOklch(theme.theme_muted);
+      root.style.setProperty("--muted", muted);
+      root.style.setProperty("--secondary", muted);
+    }
+    if (theme.theme_muted_foreground) {
+      root.style.setProperty("--muted-foreground", hexToOklch(theme.theme_muted_foreground));
+    }
+    if (theme.theme_subtle) {
+      root.style.setProperty("--subtle", hexToOklch(theme.theme_subtle));
     }
     if (theme.theme_accent) {
       const ok = hexToOklch(theme.theme_accent);
       root.style.setProperty("--accent", ok);
       root.style.setProperty("--accent-brand", ok);
-      root.style.setProperty("--accent-foreground", hexToOklch(theme.theme_foreground || "#fafafa"));
+      if (fg) root.style.setProperty("--accent-foreground", fg);
     }
     if (theme.theme_border) {
-      root.style.setProperty("--border", hexToOklch(theme.theme_border));
-      root.style.setProperty("--input", hexToOklch(theme.theme_border));
+      const border = hexToOklch(theme.theme_border);
+      root.style.setProperty("--border", border);
+      root.style.setProperty(
+        "--input",
+        theme.theme_input
+          ? hexToOklch(theme.theme_input)
+          : `color-mix(in oklch, ${fg ?? "var(--foreground)"} 26%, ${border})`
+      );
     }
-    if (theme.theme_ring) root.style.setProperty("--ring", hexToOklch(theme.theme_ring));
-    if (theme.theme_destructive) root.style.setProperty("--destructive", hexToOklch(theme.theme_destructive));
-    if (theme.theme_radius) root.style.setProperty("--radius", `${theme.theme_radius}rem`);
+    if (theme.theme_ring) {
+      root.style.setProperty("--ring", hexToOklch(theme.theme_ring));
+    }
+    if (theme.theme_destructive) {
+      root.style.setProperty("--destructive", hexToOklch(theme.theme_destructive));
+    }
+    if (theme.theme_radius) {
+      root.style.setProperty("--radius", `${theme.theme_radius}rem`);
+    }
 
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-changing")));
   }, [theme]);

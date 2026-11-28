@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { useLocale, useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 
 const KEY = "analytics-consent";
 const OPEN_EVENT = "revy:open-consent";
@@ -54,32 +55,24 @@ export function ConsentBanner() {
         <div
           role="region"
           aria-label={t("title")}
-          className="fixed inset-x-0 bottom-0 z-[60] border-t border-border bg-popover text-popover-foreground"
+          className="fixed inset-x-0 bottom-4 z-[60] px-4 pointer-events-none"
         >
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-10">
+          <div className="pointer-events-auto mx-auto flex max-w-[780px] flex-col gap-3 rounded-2xl border border-input bg-background px-5 py-4 text-foreground shadow-[0_18px_50px_-18px_rgba(0,0,0,.45)] sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted-foreground">
-              <span className="font-heading font-semibold text-foreground">{t("title")}. </span>
+              <span className="font-sans font-medium text-foreground">{t("title")}. </span>
               {t("description")}{" "}
-              <a href={`/${locale}/privacy`} className="underline underline-offset-2 hover:text-foreground">
+              <a href={`/${locale}/privacy`} className="tlink text-foreground">
                 {t("privacyLink")}
               </a>
               .
             </p>
-            <div className="flex shrink-0 gap-2">
-              <button
-                type="button"
-                onClick={() => choose("declined")}
-                className="min-h-11 rounded-lg border border-border px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
+            <div className="flex shrink-0 items-center gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={() => choose("declined")}>
                 {t("decline")}
-              </button>
-              <button
-                type="button"
-                onClick={() => choose("accepted")}
-                className="min-h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
+              </Button>
+              <Button type="button" variant="default" size="sm" onClick={() => choose("accepted")}>
                 {t("accept")}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

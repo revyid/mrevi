@@ -10,7 +10,7 @@ export default function NotFound() {
       <div className="w-full max-w-3xl mx-auto py-12 space-y-12">
         <section id="section-not-found-intro" className="section-not-found-intro pt-8 pb-4">
           <DotmHex5 size={42} bloom className="mb-6" />
-          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[90px] font-bold uppercase leading-[0.95] tracking-tight font-heading">
+          <h1 className="serif text-5xl sm:text-6xl md:text-7xl lg:text-[84px] leading-[0.98]">
             <span className="block">404</span>
             <span className="block text-muted-foreground/20">NOT FOUND</span>
           </h1>

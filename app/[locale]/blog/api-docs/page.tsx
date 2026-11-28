@@ -40,7 +40,7 @@ export default async function ApiDocsPage({ params }: { params: Promise<{ locale
           </button>
         </Link>
 
-        <h1 className="text-3xl sm:text-6xl font-bold tracking-tight font-heading mb-4 break-words">
+        <h1 className="serif text-4xl sm:text-6xl leading-[1.02] mb-4 break-words">
           {t("title")}
         </h1>
         <p className="text-lg text-muted-foreground">
@@ -50,7 +50,7 @@ export default async function ApiDocsPage({ params }: { params: Promise<{ locale
 
       {/* Auth */}
       <section id="section-authentication" className="section-authentication space-y-4">
-        <h2 className="text-3xl font-bold font-heading">{t("authTitle")}</h2>
+        <h2 className="serif text-3xl leading-[1.1]">{t("authTitle")}</h2>
         <p className="text-muted-foreground">
           {t("authDesc")}
         </p>
@@ -72,7 +72,7 @@ export default async function ApiDocsPage({ params }: { params: Promise<{ locale
 
       {/* Base URL */}
       <section id="section-base-url" className="section-base-url space-y-4">
-        <h2 className="text-3xl font-bold font-heading">{t("baseUrlTitle")}</h2>
+        <h2 className="serif text-3xl leading-[1.1]">{t("baseUrlTitle")}</h2>
         <div className="bg-secondary/50 rounded-lg p-4 font-mono text-sm">
           <pre>{API_BASE_URL}</pre>
         </div>
@@ -80,7 +80,7 @@ export default async function ApiDocsPage({ params }: { params: Promise<{ locale
 
       {/* GitHub API Proxy */}
       <section id="section-github-api-proxy" className="section-github-api-proxy space-y-6">
-        <h2 className="text-3xl font-bold font-heading">{t("proxyTitle")}</h2>
+        <h2 className="serif text-3xl leading-[1.1]">{t("proxyTitle")}</h2>
         <p className="text-muted-foreground">
           {t("proxyDesc")}
         </p>
@@ -246,7 +246,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
       {/* Playground */}
       <section id="section-code-playground" className="section-code-playground space-y-6">
-        <h2 className="text-3xl font-bold font-heading">{t("playgroundTitle")}</h2>
+        <h2 className="serif text-3xl leading-[1.1]">{t("playgroundTitle")}</h2>
         <p className="text-muted-foreground">
           {t("playgroundDesc")}
         </p>
@@ -306,7 +306,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
       {/* Sandbox Features */}
       <section id="section-sandbox-features" className="section-sandbox-features space-y-4">
-        <h2 className="text-3xl font-bold font-heading">{t("sandboxTitle")}</h2>
+        <h2 className="serif text-3xl leading-[1.1]">{t("sandboxTitle")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="border border-border rounded-lg p-4">
             <h3 className="font-semibold mb-2">JavaScript</h3>
@@ -337,7 +337,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
       {/* Errors */}
       <section id="section-error-responses" className="section-error-responses space-y-4">
-        <h2 className="text-3xl font-bold font-heading">{t("errorsTitle")}</h2>
+        <h2 className="serif text-3xl leading-[1.1]">{t("errorsTitle")}</h2>
         <div className="space-y-3">
           <div className="border border-border rounded-lg p-4">
             <code className="text-red-400 text-sm">401 Unauthorized</code>
@@ -361,7 +361,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
       {/* Rate Limits */}
       <section id="section-rate-limits" className="section-rate-limits space-y-4">
-        <h2 className="text-3xl font-bold font-heading">{t("rateLimitsTitle")}</h2>
+        <h2 className="serif text-3xl leading-[1.1]">{t("rateLimitsTitle")}</h2>
         <p className="text-muted-foreground">
           {t("rateLimitsDesc")}
         </p>
@@ -369,7 +369,7 @@ curl -H "x-api-key: YOUR_KEY" \\
 
       {/* Support */}
       <section id="section-support" className="section-support space-y-4">
-        <h2 className="text-3xl font-bold font-heading">{t("supportTitle")}</h2>
+        <h2 className="serif text-3xl leading-[1.1]">{t("supportTitle")}</h2>
         <p className="text-muted-foreground">
           {t("supportQuestions")}{" "}
           <Link href="/contact" className="text-accent hover:underline">

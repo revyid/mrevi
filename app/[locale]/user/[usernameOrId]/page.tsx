@@ -83,7 +83,7 @@ export default async function PublicUserPage({
         </Avatar>
 
         <div className="text-center space-y-1">
-          <h1 className="text-2xl font-bold font-heading">{profile.name}</h1>
+          <h1 className="serif text-[32px] leading-[1.1]">{profile.name}</h1>
           <p className="text-sm text-muted-foreground font-mono">@{profile.username}</p>
         </div>
 

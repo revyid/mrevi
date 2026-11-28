@@ -100,7 +100,7 @@ export default async function BlogPostPage({
           <Badge variant="secondary">{post.date}</Badge>
           <span className="text-sm text-muted-foreground">{post.read_time}</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-heading leading-tight break-words">{post.title}</h1>
+        <h1 className="serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] break-words">{post.title}</h1>
         <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">{post.excerpt}</p>
       </div>
 

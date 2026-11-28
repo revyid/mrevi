@@ -353,7 +353,7 @@ export default function SandboxPage() {
   return (
     <div className="space-y-12 w-full py-8">
       <div>
-        <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[90px] font-bold uppercase leading-[0.95] tracking-tight font-heading">
+        <h1 className="serif text-5xl sm:text-6xl md:text-7xl lg:text-[84px] leading-[0.98]">
           <span className="block">API</span>
           <span className="block text-muted-foreground/20">SANDBOX</span>
         </h1>
@@ -431,7 +431,7 @@ export default function SandboxPage() {
                 <RotateCcw className="w-3.5 h-3.5" />
               </Button>
               <Button size="sm" onClick={run} disabled={running} className="h-8 px-4 font-semibold">
-                {running ? <Square className="w-3.5 h-3.5 mr-2 animate-pulse" /> : <Play className="w-3.5 h-3.5 mr-2" />}
+                {running ? <Square className="w-3.5 h-3.5 mr-2" /> : <Play className="w-3.5 h-3.5 mr-2" />}
                 {running ? 'Running' : 'Run'}
               </Button>
             </div>
@@ -469,7 +469,7 @@ export default function SandboxPage() {
         </div>
 
         {running && (
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-center justify-center pointer-events-none z-10">
+          <div className="absolute inset-0 bg-black/50 flex items-center justify-center pointer-events-none z-10">
             <div className="flex items-center gap-2 px-5 py-3 bg-neutral-900 rounded-xl shadow-2xl border border-white/10">
               <Loader2 className="w-4 h-4 animate-spin text-primary" />
               <span className="text-sm font-semibold text-white">

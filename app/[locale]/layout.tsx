@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Poppins } from "next/font/google";
+import { Inter_Tight, Instrument_Serif } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -20,11 +20,18 @@ import "../globals.css";
 // The shared layout reads cookies and Supabase on every request; prerendering it without env fails.
 export const dynamic = "force-dynamic";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const poppins = Poppins({
-  variable: "--font-poppins",
+const sans = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "900"],
+  weight: ["300", "400", "500"],
+  display: "swap",
+});
+const serif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
 export async function generateStaticParams() {
@@ -46,7 +53,6 @@ export async function generateMetadata({
     },
     description: "Self-taught developer and student at SMAN 1 Bungo, Indonesia.",
     metadataBase: new URL("https://www.revy.my.id"),
-    other: { "color-scheme": "dark" },
     openGraph: {
       type: "website",
       siteName: "M. Revi Ramadhan",
@@ -71,6 +77,8 @@ export async function generateMetadata({
     },
   };
 }
+
+const NO_FLASH_SCRIPT = `try{var t=localStorage.getItem('hello-theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}try{if(sessionStorage.getItem('revy_hello_preloader_v2_shown')==='1')document.documentElement.setAttribute('data-hello-seen','');}catch(e){}`;
 
 export async function LocaleLayout({
   children,
@@ -112,22 +120,32 @@ export async function LocaleLayout({
   };
 
   return (
-    <html lang={locale} className={`${inter.variable} ${poppins.variable} dark h-full antialiased`}>
+    <html
+      lang={locale}
+      className={`${sans.variable} ${serif.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-background text-foreground font-sans">
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <ThemeProvider theme={savedTheme} />
-            <Preloader wordmark="REVY" label="M. REVI RAMADHAN" />
+            <Preloader label="M. REVI RAMADHAN" />
             <TrafficBeacon site="porto" />
             <ViewportLogger />
             <ConsentBanner />
             <SkipLink locale={locale} />
-            <div className="fixed top-0 left-0 right-0 z-50 flex justify-center p-5">
-              <Navigation
-                user={user ? { id: user.id, name: user.name, role: user.role, avatar_url: user.avatar_url } : null}
-                locale={locale}
-                navLinks={navLinks}
-              />
+            <div className="fixed top-0 left-0 right-0 z-50 flex justify-center p-5 pointer-events-none">
+              <div className="pointer-events-auto">
+                <Navigation
+                  user={user ? { id: user.id, name: user.name, role: user.role, avatar_url: user.avatar_url } : null}
+                  locale={locale}
+                  navLinks={navLinks}
+                />
+              </div>
             </div>
             <AppShell profileSettings={profileSettings} locale={locale}>
               {children}

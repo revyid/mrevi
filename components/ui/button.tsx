@@ -1,36 +1,37 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
-import { cva, type VariantProps } from "class-variance-authority"
+"use client";
 
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-[340ms] ease-[var(--hello-out)] outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full border border-input bg-transparent text-xs uppercase tracking-[.14em] whitespace-nowrap select-none outline-none cursor-pointer transition-[background-color,color,border-color,transform] duration-[400ms] ease-hello active:scale-[.97] disabled:pointer-events-none disabled:opacity-35 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/85",
+        default:
+          "bg-foreground text-background border-foreground [@media(hover:hover)]:hover:bg-transparent [@media(hover:hover)]:hover:text-foreground",
         outline:
-          "border-border bg-background hover:border-foreground/25 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:border-white/25 dark:hover:bg-input/50",
+          "[@media(hover:hover)]:hover:bg-foreground [@media(hover:hover)]:hover:text-background [@media(hover:hover)]:hover:border-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-muted text-foreground border-border [@media(hover:hover)]:hover:border-input",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "border-transparent [@media(hover:hover)]:hover:bg-muted",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border-destructive/40 text-destructive [@media(hover:hover)]:hover:bg-destructive [@media(hover:hover)]:hover:text-background [@media(hover:hover)]:hover:border-destructive",
+        link:
+          "tlink rounded-none border-0 px-0 py-0.5 normal-case tracking-normal text-[13px]",
       },
       size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+        sm: "px-[18px] py-[9px] text-[11px]",
+        default: "px-[26px] py-[13px]",
+        lg: "px-[34px] py-[17px] text-[13px]",
+        icon: "size-[46px] p-0",
+        "icon-sm": "size-9 p-0",
+        "icon-xs": "size-7 p-0 [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-lg": "size-[46px] p-0",
+        xs: "px-3 py-1.5 text-[11px]",
       },
     },
     defaultVariants: {
@@ -38,21 +39,55 @@ const buttonVariants = cva(
       size: "default",
     },
   }
-)
+);
+
+export interface ButtonProps
+  extends ButtonPrimitive.Props,
+    VariantProps<typeof buttonVariants> {
+  loading?: boolean;
+  roll?: boolean;
+}
 
 function Button({
   className,
   variant = "default",
   size = "default",
+  loading = false,
+  roll,
+  children,
+  disabled,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonProps) {
+  const isIcon = size === "icon" || size === "icon-sm" || size === "icon-xs" || size === "icon-lg";
+  const shouldRoll = roll ?? (!isIcon && variant !== "link" && typeof children === "string");
+
   return (
     <ButtonPrimitive
       data-slot="button"
+      data-roll={shouldRoll ? "" : undefined}
+      data-busy={loading ? "true" : undefined}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
-  )
+    >
+      {shouldRoll ? (
+        <>
+          <span className="btn-l">{children}</span>
+          <span className="btn-l2" aria-hidden="true">
+            {children}
+          </span>
+        </>
+      ) : (
+        <span className={loading ? "btn-l" : "inline-flex items-center gap-2"}>{children}</span>
+      )}
+      {loading && (
+        <svg className="spin btn-sp" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+        </svg>
+      )}
+    </ButtonPrimitive>
+  );
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants };

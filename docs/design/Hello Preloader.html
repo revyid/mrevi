@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hello Preloader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c0d; --fg:#f3f1ec; --muted:#77756f; --line:rgba(255,255,255,.12); --glow:rgba(150,160,255,.14);
+    --page-bg:#f3f1ec; --page-fg:#0c0c0d;
+    /* ease-out curves: fast start = feels responsive, soft landing */
+    --out:cubic-bezier(.16,1,.3,1);      /* expo-out, for entering */
+    --out2:cubic-bezier(.25,1,.5,1);     /* quart-out, for leaving */
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f3f1ec; --fg:#0c0c0d; --muted:#9a9791; --line:rgba(0,0,0,.12); --glow:rgba(120,130,255,.16);
+           --page-bg:#0c0c0d; --page-fg:#f3f1ec; }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Inter Tight',system-ui,sans-serif;background:var(--page-bg);color:var(--page-fg);overflow:hidden}
+
+  /* ---------- Loader ---------- */
+  .loader{
+    position:fixed;inset:0;z-index:10;background:var(--bg);color:var(--fg);overflow:hidden;
+    display:grid;grid-template-rows:1fr auto;padding:clamp(22px,4vw,44px);
+    transition:opacity .9s var(--out2), transform 1.1s var(--out2), visibility 0s linear 1.1s;
+  }
+  /* only opacity + transform here: both are GPU-composited, no full-screen blur */
+  .loader.done{opacity:0;transform:scale(1.04);visibility:hidden;pointer-events:none}
+
+  .stage{position:relative;display:grid;place-items:center}
+  .word{
+    grid-area:1/1;display:flex;justify-content:center;padding:.15em .1em;
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:clamp(64px,16vw,200px);line-height:1.1;letter-spacing:-.02em;white-space:nowrap;
+    opacity:0;transform:translateZ(0);
+  }
+  /* per-letter blur: the soft, dissolving look. Speed/easing unchanged. */
+  .word .ch{display:inline-block;opacity:0;filter:blur(22px);transform:translate3d(0,.45em,0) scale(.88);will-change:filter,opacity,transform}
+
+  .word.in{animation:wIn .8s var(--out) both}
+  .word.in .ch{animation:cIn .9s var(--out) both;animation-delay:calc(var(--i)*40ms)}
+  .word.out{animation:wOut .5s var(--out2) both}
+  .word.out .ch{animation:cOut .55s var(--out2) both;animation-delay:calc(var(--i)*18ms)}
+
+  @keyframes wIn {from{opacity:0} to{opacity:1}}
+  @keyframes wOut{from{opacity:1} to{opacity:0}}
+  @keyframes cIn {
+    from{opacity:0;filter:blur(22px);transform:translate3d(0,.45em,0) scale(.88)}
+    to  {opacity:1;filter:blur(0);   transform:translate3d(0,0,0) scale(1)}
+  }
+  @keyframes cOut{
+    from{opacity:1;filter:blur(0);   transform:translate3d(0,0,0) scale(1)}
+    to  {opacity:0;filter:blur(22px);transform:translate3d(0,-.45em,0) scale(1)}
+  }
+
+  .bottom{position:relative;display:flex;justify-content:space-between;align-items:flex-end;
+    font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding-bottom:14px}
+  #label{display:inline-block;transition:opacity .35s ease}
+  #label.swap{opacity:0}
+  .count{font-variant-numeric:tabular-nums;color:var(--fg)}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);overflow:hidden}
+  /* scaleX instead of width: no layout work per frame */
+  .bar i{display:block;height:100%;width:100%;background:var(--fg);opacity:.8;transform:scaleX(0);transform-origin:left;will-change:transform}
+
+  /* ---------- Page ---------- */
+  main{height:100%;display:grid;place-items:center;text-align:center;padding:24px}
+  main .rv{opacity:0;filter:blur(10px);transform:translate3d(0,14px,0);
+    transition:opacity .9s var(--out), filter .9s var(--out), transform .9s var(--out);
+    transition-delay:calc(var(--d,0)*100ms)}
+  body.ready main .rv{opacity:1;filter:none;transform:none}
+  main h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,8vw,96px);letter-spacing:-.02em;line-height:1.05}
+  main h1 em{font-style:italic;opacity:.55}
+  main p{margin:18px 0 32px;color:color-mix(in srgb,var(--page-fg) 55%,transparent);font-size:15px}
+  button{
+    font:inherit;font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;
+    background:none;color:var(--page-fg);border:1px solid color-mix(in srgb,var(--page-fg) 28%,transparent);
+    padding:12px 24px;border-radius:999px;transition:background .3s,color .3s;
+  }
+  button:hover{background:var(--page-fg);color:var(--page-bg)}
+  button:focus-visible{outline:2px solid var(--page-fg);outline-offset:3px}
+
+  @media (prefers-reduced-motion:reduce){
+    .word,.word .ch{animation-duration:.01s !important;animation-delay:0s !important}
+    .loader,main .rv{transition-duration:.01s;transition-delay:0s}
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <div>
+    <h1 class="rv" style="--d:0">Welcome<em>.</em></h1>
+    <p class="rv" style="--d:1">Page content loaded. Preloader finished.</p>
+    <button class="rv" style="--d:2" id="replay" type="button">Replay</button>
+  </div>
+</main>
+
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <div class="bottom">
+    <div id="label">English</div>
+    <div class="count"><span id="num">0</span>%</div>
+    <div class="bar"><i id="fill"></i></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var items = [
+    {code:'en', name:'English',   text:'Hello'},
+    {code:'id', name:'Indonesia', text:'Halo'},
+    {code:'fr', name:'Français',  text:'Bonjour'},
+    {code:'es', name:'Español',   text:'Hola'},
+    {code:'de', name:'Deutsch',   text:'Hallo'}
+  ];
+  /* one steady rhythm: every word = exit (~550ms) -> short gap -> enter (~900ms) -> hold */
+  var STEP  = 1350;   // time from one word to the next
+  var GAP   = 120;    // pause between old word leaving and new word entering
+  var LAST  = 1100;   // last word hold
+  var EXIT  = 600;    // exit duration incl. stagger
+  var START = 200;
+  var total = START + (items.length-1)*STEP + LAST + EXIT;
+
+  var loader = document.getElementById('loader');
+  var stage  = document.getElementById('stage');
+  var label  = document.getElementById('label');
+  var numEl  = document.getElementById('num');
+  var fillEl = document.getElementById('fill');
+  var timers = [], raf = 0, current = null;
+
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+
+  function mk(item){
+    var el = document.createElement('div');
+    el.className = 'word';
+    el.innerHTML = Array.from(item.text).map(function(c,i){
+      return '<span class="ch" style="--i:'+i+'">'+c+'</span>';
+    }).join('');
+    stage.appendChild(el);
+    void el.offsetWidth;
+    el.classList.add('in');
+    return el;
+  }
+  function retire(el){
+    if(!el) return;
+    el.classList.remove('in'); el.classList.add('out');
+    setTimeout(function(){ el.remove(); }, EXIT+100);
+  }
+  function show(item){
+    current = mk(item);
+    label.classList.add('swap');
+    setTimeout(function(){ label.textContent = item.name; label.classList.remove('swap'); }, 350);
+    document.documentElement.lang = item.code;
+  }
+
+  function run(){
+    timers.forEach(clearTimeout); cancelAnimationFrame(raf);
+    stage.innerHTML = ''; current = null;
+    document.body.classList.remove('ready');
+    loader.classList.remove('done');
+    numEl.textContent = 0; fillEl.style.transform = 'scaleX(0)';
+
+    items.forEach(function(item,i){
+      var t = START + i*STEP;
+      if(i>0){ later(function(){ retire(current); }, t - GAP - 0); }
+      later(function(){ show(item); }, t + (i>0?GAP:0));
+    });
+    later(function(){ retire(current); }, START + (items.length-1)*STEP + LAST);
+    later(function(){
+      loader.classList.add('done');
+      later(function(){ document.body.classList.add('ready'); }, 450);
+    }, total);
+
+    /* progress is LINEAR: constant motion should not ease */
+    var t0 = performance.now();
+    (function tick(now){
+      var p = Math.min((now-t0)/total, 1);
+      numEl.textContent = Math.round(p*100);
+      fillEl.style.transform = 'scaleX('+p.toFixed(4)+')';
+      if(p<1) raf = requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  document.getElementById('replay').addEventListener('click', run);
+  run();
+})();
+</script>
+</body>
+</html>

@@ -45,14 +45,10 @@ export async function generateMetadata({
     description: "Self-taught developer and student at SMAN 1 Bungo, Indonesia.",
     metadataBase: new URL("https://www.revy.my.id"),
     other: { "color-scheme": "dark" },
-    alternates: {
-      canonical: "https://www.revy.my.id",
-      languages: { "en": "https://www.revy.my.id", "x-default": "https://www.revy.my.id" },
-    },
     openGraph: {
       type: "website",
       siteName: "M. Revi Ramadhan",
-      locale: "en_US",
+      locale,
       images: [
         {
           url: "https://www.revy.my.id/og",

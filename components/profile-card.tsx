@@ -27,60 +27,31 @@ export interface ProfileCardSettings {
 // ---------------------------------------------------------------------------
 
 function RotatingText({ roles }: { roles: string[] }) {
-  const [index, setIndex]   = useState(0);
-  const [phase, setPhase]   = useState<"enter" | "exit">("enter");
-  const [width, setWidth]   = useState<number | null>(null);
-  const measureRef           = useRef<HTMLSpanElement>(null);
-
-  const EXIT_DURATION    = 350;
-  const DISPLAY_DURATION = 2500;
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<"enter" | "exit">("enter");
 
   useEffect(() => {
-    if (roles.length === 0) return;
-    if (phase === "enter") {
-      const timer = setTimeout(() => setPhase("exit"), DISPLAY_DURATION);
-      return () => clearTimeout(timer);
-    } else {
-      const timer = setTimeout(() => {
+    if (roles.length <= 1) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (phase === "enter") {
+        setPhase("exit");
+      } else {
         setIndex((prev) => (prev + 1) % roles.length);
         setPhase("enter");
-      }, EXIT_DURATION);
-      return () => clearTimeout(timer);
-    }
+      }
+    }, phase === "enter" ? 2800 : 150);
+    return () => clearTimeout(timer);
   }, [index, phase, roles.length]);
-
-  useLayoutEffect(() => {
-    if (measureRef.current) setWidth(measureRef.current.offsetWidth);
-  }, [index, phase]);
 
   const currentRole = roles[index] ?? "";
 
   return (
-    <span className="inline-flex justify-center overflow-hidden">
-      <span className="pill-label">
-        {/* Hidden measuring span */}
-        <span
-          ref={measureRef}
-          className="pill-wrapper"
-          style={{ position: "absolute", visibility: "hidden", whiteSpace: "nowrap" }}
-        >
-          {currentRole}
-        </span>
-        {/* Visible animated span */}
-        <span
-          className="pill-wrapper"
-          style={width !== null ? { width: `${width}px` } : undefined}
-        >
-          {currentRole.split("").map((char, i) => (
-            <span
-              key={`${index}-${i}-${phase}`}
-              className={phase === "exit" ? "pill-char-exit" : "pill-char"}
-              style={{ animationDelay: `${i * 20}ms` }}
-            >
-              {char === " " ? "\u00A0" : char}
-            </span>
-          ))}
-        </span>
+    <span className="pill-wrapper">
+      <span key={`${index}-${phase}`} className={phase === "exit" ? "pill-text-exit" : "pill-text-enter"}>
+        {currentRole}
       </span>
     </span>
   );
@@ -108,7 +79,7 @@ function SocialIcon({
       aria-label={label}
       target={finalHref.startsWith("http") ? "_blank" : undefined}
       rel={finalHref.startsWith("http") ? "noopener noreferrer" : undefined}
-      className="size-9 rounded-lg flex items-center justify-center hover:bg-muted transition-colors text-foreground"
+      className="size-11 rounded-lg flex items-center justify-center hover:bg-muted transition-colors text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <svg viewBox="0 0 24 24" className="size-5" fill="currentColor">
         {children}
@@ -134,7 +105,7 @@ interface ProfileCardProps {
 
 export function ProfileCard({ settings = {} }: ProfileCardProps) {
   const name   = settings.profile_name   || "M. Revi Ramadhan";
-  const bio    = settings.profile_bio    || "Based in Indonesia with 12+ years of experience in software engineering.";
+  const bio    = settings.profile_bio    || "Self-taught developer and student at SMAN 1 Bungo, Indonesia.";
   const avatar = settings.profile_avatar || "https://res.cloudinary.com/dr95izqlg/image/upload/v1777198819/i85y5yann4nxdy38vpge.jpg";
 
   const roles: string[] = settings.profile_roles
@@ -170,7 +141,7 @@ export function ProfileCard({ settings = {} }: ProfileCardProps) {
         </h2>
 
         {/* Rotating role pill */}
-        <div className="h-6 my-4 text-center">
+        <div className="min-h-8 my-4 flex justify-center">
           <RotatingText roles={roles} />
         </div>
 
@@ -186,7 +157,7 @@ export function ProfileCard({ settings = {} }: ProfileCardProps) {
         <div className="flex items-center justify-center gap-2">
           {/* Facebook */}
           <SocialIcon href={social.facebook} label="Facebook">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm6.605 4.61a8.502 8.502 0 011.93 5.314c-.281-.054-3.101-.629-5.943-.271-.065-.141-.12-.293-.184-.445a25.416 25.416 0 00-.564-1.236c3.145-1.28 4.577-3.124 4.761-3.362zM12 3.475c2.17 0 4.154.813 5.662 2.148-.152.216-1.443 1.941-4.48 3.08-1.399-2.57-2.95-4.675-3.189-5A8.687 8.687 0 0112 3.475zm-3.633.803a53.896 53.896 0 013.167 4.935c-3.992 1.063-7.517 1.04-7.896 1.04a8.581 8.581 0 014.729-5.975zM3.453 12.01v-.26c.37.01 4.512.065 8.775-1.215.245.477.477.965.694 1.453-.109.033-.228.065-.336.098-4.404 1.42-6.747 5.303-6.942 5.629a8.522 8.522 0 01-2.19-5.705zM12 20.547a8.482 8.482 0 01-5.239-1.8c.152-.315 1.888-3.656 6.703-5.337.022-.01.033-.01.054-.022a35.318 35.318 0 011.823 6.475 8.4 8.4 0 01-3.341.684zm4.761-1.465c-.086-.52-.542-3.015-1.659-6.084 2.679-.423 5.022.271 5.314.369a8.468 8.468 0 01-3.655 5.715z" />
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
           </SocialIcon>
 
           {/* Twitter / X */}

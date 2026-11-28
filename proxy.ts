@@ -6,6 +6,9 @@ import { jwtVerify } from "jose";
 
 const intlMiddleware = createMiddleware(routing);
 
+// Match all configured locales dynamically (en|id|fr|es|de)
+const LOCALE_PATTERN = new RegExp(`^\\/(${routing.locales.join("|")})(\\/.*)?$`);
+
 // Paths that bypass page-settings checks entirely
 const BYPASS_PREFIXES = [
   "/api/",
@@ -26,15 +29,18 @@ async function getUserFromRequest(request: NextRequest): Promise<{ role: string 
     }
     const session = request.cookies.get("session")?.value;
     if (!session) return null;
-    const { payload } = await jwtVerify(session, new TextEncoder().encode(secret));
+    const { payload } = await jwtVerify(session, new TextEncoder().encode(secret), {
+      algorithms: ["HS256"],
+    });
     return { role: (payload.role as string) || "user" };
   } catch {
     return null;
   }
 }
 
-// Fetch page settings from Supabase with 30s cache
-async function fetchPageSettings(): Promise<Record<string, { status: string; access_role: string }>> {
+// Fetch page settings from Supabase with 30s cache.
+// Returns null on network/DB failure so callers can fail-closed for protected routes.
+async function fetchPageSettings(): Promise<Record<string, { status: string; access_role: string }> | null> {
   try {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/page_settings?select=path,status,access_role`,
@@ -46,11 +52,11 @@ async function fetchPageSettings(): Promise<Record<string, { status: string; acc
         next: { revalidate: 30 },
       }
     );
-    if (!res.ok) return {};
+    if (!res.ok) return null;
     const data: { path: string; status: string; access_role: string }[] = await res.json();
     return Object.fromEntries(data.map((p) => [p.path, { status: p.status, access_role: p.access_role }]));
   } catch {
-    return {};
+    return null;
   }
 }
 
@@ -62,13 +68,13 @@ export async function proxy(request: NextRequest) {
     return intlMiddleware(request);
   }
 
-  // Strip locale prefix to get base path: /en/blog → /blog, /en → /
-  const localeMatch = pathname.match(/^\/(en|id)(\/.*)?$/);
+  // Strip locale prefix to get base path: /en/blog → /blog, /fr/sandbox → /sandbox, /en → /
+  const localeMatch = pathname.match(LOCALE_PATTERN);
   const basePath = localeMatch ? (localeMatch[2] || "/") : pathname;
-  const locale = localeMatch?.[1] || "en";
+  const locale = localeMatch?.[1] || routing.defaultLocale;
 
-  // Sandbox is an admin-only tool; it must never be reachable anonymously.
-  if (basePath === "/sandbox") {
+  // Admin and Sandbox routes are always admin-only and fail-closed regardless of page_settings availability.
+  if (basePath.startsWith("/sandbox") || basePath.startsWith("/admin")) {
     const user = await getUserFromRequest(request);
     if (user?.role !== "admin") {
       return NextResponse.rewrite(new URL(`/${locale}/not-found`, request.url));
@@ -79,7 +85,7 @@ export async function proxy(request: NextRequest) {
   const authPaths = ["/login", "/register"];
   if (!authPaths.includes(basePath)) {
     const settings = await fetchPageSettings();
-    const pageSetting = settings[basePath];
+    const pageSetting = settings?.[basePath];
 
     if (pageSetting) {
       const { status, access_role } = pageSetting;

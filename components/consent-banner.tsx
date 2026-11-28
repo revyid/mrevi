@@ -76,7 +76,6 @@ export function ConsentBanner() {
               <button
                 type="button"
                 onClick={() => choose("accepted")}
-                autoFocus
                 className="min-h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {t("accept")}

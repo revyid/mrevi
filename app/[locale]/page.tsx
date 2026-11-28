@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ContactForm } from "@/components/contact-form";
+import { ConsentReopen } from "@/components/consent-banner";
 import { SoftSkillsAccordion, type SoftSkill } from "@/components/soft-skills-accordion";
 import { getSettings, getProjects, getExperiences, getTools, getBlogPosts } from "@/app/actions/content";
 import { getShowcaseDemos } from "@/app/actions/biz";
@@ -61,7 +62,7 @@ async function getData(locale: string) {
 
 function ArrowIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="#f46c38" className="transform -rotate-45">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--accent-brand)" className="transform -rotate-45">
       <path d="M15 5l-1.41 1.41L18.17 11H2v2h16.17l-4.59 4.59L15 19l7-7-7-7z" />
     </svg>
   );
@@ -74,7 +75,7 @@ function SectionTitle({ lines }: { lines: [string, string] | [string] }) {
       {lines[1] && (
         <>
           <br />
-          <span style={{ color: "rgba(182, 180, 189, 0.2)" }}>{lines[1]}</span>
+          <span style={{ color: "rgba(182, 180, 189, 0.58)" }}>{lines[1]}</span>
         </>
       )}
     </h2>
@@ -195,7 +196,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[90px] font-bold uppercase leading-[0.95] tracking-tight mb-6 font-heading text-center lg:text-left">
           <span className="block">{settings.hero_title_1 || "DEVELOPER"}</span>
           {settings.hero_title_2 && (
-            <span className="block" style={{ color: "rgba(182, 180, 189, 0.2)" }}>{settings.hero_title_2}</span>
+            <span className="block" style={{ color: "rgba(182, 180, 189, 0.58)" }}>{settings.hero_title_2}</span>
           )}
         </h1>
         <p className="text-muted-foreground text-[14px] sm:text-[16px] max-w-xl leading-relaxed mb-10 mx-auto lg:mx-0">
@@ -207,7 +208,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <div key={stat.num} className="space-y-1">
                 <p className="text-3xl sm:text-5xl md:text-6xl font-semibold leading-none tracking-tight font-heading">{stat.num}</p>
                 {stat.label && stat.label.split("\n").map((line) => (
-                  <p key={line} className="text-muted-foreground text-[9px] sm:text-xs font-medium tracking-wider">{line}</p>
+                  <p key={line} className="text-muted-foreground text-xs font-medium tracking-wider">{line}</p>
                 ))}
               </div>
             ))}
@@ -236,7 +237,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               )}
               <div className="flex items-end justify-between gap-3 relative z-10">
                 <p className="text-[13px] sm:text-[16px] font-medium leading-[120%] max-w-[70%]">{card.text}</p>
-                <Link href={card.href as any} className={`shrink-0 w-10 h-10 flex items-center justify-center rounded-full border transition-all ${isAccent ? "border-white/30 bg-white/10 hover:bg-white hover:text-accent" : "border-primary-foreground/30 bg-primary-foreground/10 hover:bg-primary-foreground hover:text-primary"}`}>
+                <Link href={card.href as any} className={`shrink-0 w-10 h-10 flex items-center justify-center rounded-full border transition-[color,background-color,border-color] ${isAccent ? "border-white/30 bg-white/10 hover:bg-white hover:text-accent" : "border-primary-foreground/30 bg-primary-foreground/10 hover:bg-primary-foreground hover:text-primary"}`}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15 5l-1.41 1.41L18.17 11H2v2h16.17l-4.59 4.59L15 19l7-7-7-7z" /></svg>
                 </Link>
               </div>
@@ -259,10 +260,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <SectionTitle lines={[settings.section_projects_line1 || t("recentProjects"), settings.section_projects_line2 || t("recentProjectsSub")]} />
         <div className="divide-y divide-border">
           {projects.map((p: Record<string, unknown>) => (
-            <a key={p.id as string} href={p.href as string} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 sm:gap-6 py-5 first:pt-0 last:pb-0 transition-all hover:bg-white/[0.02] rounded-lg">
+            <a key={p.id as string} href={p.href as string} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 sm:gap-6 py-5 first:pt-0 last:pb-0 transition-[color,background-color,border-color] hover:bg-white/[0.02] rounded-lg">
               <div className="shrink-0 opacity-40 group-hover:opacity-100 transition-opacity"><ArrowIcon /></div>
               <div className="shrink-0 w-[90px] h-[68px] sm:w-[110px] sm:h-[80px] md:w-[130px] md:h-[90px] rounded-xl overflow-hidden bg-muted border border-border">
-                <img src={p.image as string} alt={p.title as string} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                <img src={p.image as string} alt={p.title as string} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200 ease-out" loading="lazy" />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-[18px] sm:text-[24px] group-hover:text-primary transition-colors font-heading">{p.title as string}</h3>
@@ -294,7 +295,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <SectionTitle lines={[settings.section_tools_line1 || t("premiumTools"), settings.section_tools_line2 || t("premiumToolsSub")]} />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {tools.map((tool: Record<string, unknown>) => (
-            <a key={tool.id as string} href={tool.href as string} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 p-4 rounded-lg hover:bg-white/[0.03] transition-all">
+            <a key={tool.id as string} href={tool.href as string} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 p-4 rounded-lg hover:bg-white/[0.03] transition-[color,background-color,border-color]">
               <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0">
                 <img src={tool.icon as string} alt={tool.name as string} className="w-full h-full object-cover" loading="lazy" />
               </div>
@@ -315,7 +316,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <p className="text-muted-foreground text-center py-8">{t("noPosts")}</p>
           ) : (
             blogPosts.map((p: Record<string, unknown>) => (
-              <Link key={p.id as string} href={`/blog/${p.slug as string}` as any} className="group flex items-start sm:items-center gap-6 py-6 first:pt-0 last:pb-0 transition-all hover:bg-white/[0.02] rounded-lg">
+              <Link key={p.id as string} href={`/blog/${p.slug as string}` as any} className="group flex items-start sm:items-center gap-6 py-6 first:pt-0 last:pb-0 transition-[color,background-color,border-color] hover:bg-white/[0.02] rounded-lg">
                 <div className="shrink-0 mt-1 sm:mt-0 opacity-40 group-hover:opacity-100 transition-opacity"><ArrowIcon /></div>
                 <div className="flex-1 min-w-0 space-y-1">
                   <h3 className="font-semibold text-[24px] group-hover:text-primary transition-colors font-heading">{p.title as string}</h3>
@@ -347,7 +348,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 ) : null}
                 <div className="shrink-0 w-[90px] h-[68px] sm:w-[110px] sm:h-[80px] md:w-[130px] md:h-[90px] rounded-xl overflow-hidden bg-muted border border-border">
                   {p.image ? (
-                    <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                    <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200 ease-out" loading="lazy" />
                   ) : p.emoji ? (
                     <div className="w-full h-full flex items-center justify-center text-2xl">{p.emoji}</div>
                   ) : (
@@ -367,7 +368,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </div>
               </>
             );
-            const rowClass = "group flex items-center gap-3 sm:gap-6 py-5 first:pt-0 last:pb-0 transition-all hover:bg-white/[0.02] rounded-lg -mx-2 px-2";
+            const rowClass = "group flex items-center gap-3 sm:gap-6 py-5 first:pt-0 last:pb-0 transition-[color,background-color,border-color] hover:bg-white/[0.02] rounded-lg -mx-2 px-2";
             return p.href ? (
               <a key={p.id} href={p.href} target="_blank" rel="noopener noreferrer" className={rowClass}>
                 {inner}
@@ -396,6 +397,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <FooterLegalLink href="/privacy" label={tLegal("privacyLabel")} />
           <span className="opacity-40" aria-hidden="true">|</span>
           <FooterLegalLink href="/terms" label={tLegal("termsLabel")} />
+          <span className="opacity-40" aria-hidden="true">|</span>
+          <ConsentReopen />
         </nav>
         <p className="text-muted-foreground text-[16px]">
           {credits.length > 0

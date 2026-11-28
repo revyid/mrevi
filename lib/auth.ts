@@ -3,8 +3,6 @@ import { jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { getDb, type User } from "./db";
 
-const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
-
 // Never sign or verify with an implicit "undefined" secret. api/lib/auth.ts
 // uses the same fail-closed pattern.
 function getJwtSecret(): Uint8Array {
@@ -19,7 +17,9 @@ export async function verifyToken(token: string): Promise<Record<string, unknown
     return null;
   }
   try {
-    const { payload } = await jwtVerify(token, getJwtSecret());
+    const { payload } = await jwtVerify(token, getJwtSecret(), {
+      algorithms: ["HS256"],
+    });
     return payload as Record<string, unknown>;
   } catch {
     return null;
@@ -46,23 +46,19 @@ export async function getSession(): Promise<User | null> {
     const db = getDb();
     if (!db) return null;
 
-    // A missing/stale row means this cookie was revoked. Keep the historical
-    // tolerance for deployments whose sessions table is not migrated yet.
-    try {
-      const { data: session, error: sessionError } = await db
-        .from("sessions")
-        .select("id")
-        .eq("token", payload.token)
-        .gt("expires_at", new Date().toISOString())
-        .maybeSingle();
+    // Fail-closed: require a valid, non-expired session row in the database.
+    const { data: session, error: sessionError } = await db
+      .from("sessions")
+      .select("id")
+      .eq("token", payload.token)
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle();
 
-      if (sessionError && !sessionError.message?.includes("does not exist")) {
-        console.warn("[Auth] Session query error:", sessionError.message);
-      } else if (!sessionError && !session) {
-        return null;
+    if (sessionError || !session) {
+      if (sessionError) {
+        console.warn("[Auth] Session query error (fail-closed):", sessionError.message);
       }
-    } catch {
-      // sessions table might not exist — rely on JWT only
+      return null;
     }
 
     const { data: user, error: userError } = await db

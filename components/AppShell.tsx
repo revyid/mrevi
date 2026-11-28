@@ -63,7 +63,7 @@ export function AppShell({ children, profileSettings = {}, locale }: AppShellPro
             mengecil (kalau tetap, card jadi 218px di kolom 280px = 62px ruang mati).
             566px = tinggi natural card; 9rem = top-24 sticky + sisanya ruang napas
             di bawah. Batas bawah 0.7 biar masih kebaca, di bawah itu page scroll. */}
-        <div className={`max-w-sm mx-auto w-full lg:w-[280px] lg:sticky lg:top-24 lg:self-start lg:[zoom:clamp(0.7,calc((100dvh-9rem)/566px),1)]${isRoot ? "" : " hidden lg:block"}`}>
+        <div className={`max-w-sm mx-auto w-full lg:w-[280px] lg:sticky lg:top-24 lg:self-start${isRoot ? "" : " hidden lg:block"}`}>
           <ProfileCard settings={profileSettings} />
         </div>
         <main id="content" className="min-w-0 pb-12">{children}</main>

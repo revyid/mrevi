@@ -36,7 +36,8 @@ export function ContactForm() {
     currency: LOCALE_CURRENCY[locale] || "USD",
     maximumFractionDigits: 0,
   });
-  const money = (n: number) => fmt.format(n);
+  const scale = locale === "id" ? 1500 : 1;
+  const money = (n: number) => fmt.format(n * scale);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [budget, setBudget] = useState("");
@@ -86,7 +87,7 @@ export function ContactForm() {
   }
 
   const inputClass =
-    "h-12 rounded-lg bg-white/[0.03] border-white/[0.06] text-white placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-none";
+    "h-12 rounded-lg bg-white/[0.03] border-input text-white placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-none";
   const labelClass = "block text-sm text-muted-foreground mb-1.5";
   const errorClass = "block text-sm text-red-500 mt-1.5";
 
@@ -133,7 +134,7 @@ export function ContactForm() {
       <div>
         <label className={labelClass} htmlFor="contact-budget">{t("budget")}</label>
         <Select value={budget} onValueChange={(v) => setBudget(v || "")}>
-          <SelectTrigger id="contact-budget" className="h-12 w-full rounded-lg bg-white/[0.03] border-white/[0.06] text-white placeholder:text-muted-foreground">
+          <SelectTrigger id="contact-budget" className="h-12 w-full rounded-lg bg-white/[0.03] border-input text-white placeholder:text-muted-foreground">
             <SelectValue placeholder={t("budget")} />
           </SelectTrigger>
           <SelectContent>
@@ -156,7 +157,7 @@ export function ContactForm() {
           onChange={e => setMessage(e.target.value)}
           required
           rows={5}
-          className={`rounded-lg bg-white/[0.03] border-white/[0.06] text-white placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-none resize-none ${errors.message ? "border-destructive/60" : ""}`}
+          className={`rounded-lg bg-white/[0.03] border-input text-white placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-none resize-none ${errors.message ? "border-destructive/60" : ""}`}
         />
         {errors.message && <span id="contact-message-error" className={errorClass}>{errors.message}</span>}
       </div>
@@ -168,7 +169,7 @@ export function ContactForm() {
       <Button
         type="submit"
         disabled={submitting}
-        className="w-full h-12 rounded-lg bg-accent text-white font-medium text-base hover:opacity-90 transition-opacity"
+        className="w-full h-12 rounded-lg bg-[var(--accent-brand-strong)] text-white font-medium text-base hover:opacity-90 transition-opacity"
       >
         {submitting && <Spinner aria-hidden="true" className="size-4 mr-2" />}
         {submitting ? t("sending") : t("submit")}

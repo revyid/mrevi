@@ -14,7 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { ImageUpload } from "@/components/admin/ImageUpload";
+import { ImageUpload } from "@/components/ImageUpload";
 import { formatDate, getInitials } from "@/lib/utils";
 import { renderMarkdown } from "@/lib/markdown";
 import { useTranslations } from "next-intl";

@@ -1,23 +1,49 @@
 import type { MetadataRoute } from "next";
 import { getDb } from "@/lib/db";
+import { routing } from "@/i18n/routing";
 
 const BASE_URL = "https://www.revy.my.id";
 
+function buildLanguageAlternates(path: string): Record<string, string> {
+  const langs: Record<string, string> = {};
+  for (const locale of routing.locales) {
+    langs[locale] = `${BASE_URL}/${locale}${path}`;
+  }
+  langs["x-default"] = `${BASE_URL}/${routing.defaultLocale}${path}`;
+  return langs;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Static pages
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: `${BASE_URL}/en`,            lastModified: new Date(), changeFrequency: "weekly",  priority: 1.0 },
-    { url: `${BASE_URL}/en/projects`,   lastModified: new Date(), changeFrequency: "weekly",  priority: 0.9 },
-    { url: `${BASE_URL}/en/journey`,   lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/en/tools`,      lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${BASE_URL}/en/blog`,       lastModified: new Date(), changeFrequency: "weekly",  priority: 0.8 },
-    { url: `${BASE_URL}/en/contact`,    lastModified: new Date(), changeFrequency: "yearly",  priority: 0.5 },
-    { url: `${BASE_URL}/en/privacy`,    lastModified: new Date(), changeFrequency: "yearly",  priority: 0.3 },
-    { url: `${BASE_URL}/en/terms`,     lastModified: new Date(), changeFrequency: "yearly",  priority: 0.3 },
-    { url: `${BASE_URL}/en/about`,    lastModified: new Date(), changeFrequency: "yearly",  priority: 0.4 },
+  const now = new Date();
+  const staticRoutes: Array<{
+    path: string;
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+    priority: number;
+  }> = [
+    { path: "",          changeFrequency: "weekly",  priority: 1.0 },
+    { path: "/projects", changeFrequency: "weekly",  priority: 0.9 },
+    { path: "/journey",  changeFrequency: "monthly", priority: 0.8 },
+    { path: "/tools",    changeFrequency: "monthly", priority: 0.7 },
+    { path: "/blog",     changeFrequency: "weekly",  priority: 0.8 },
+    { path: "/contact",  changeFrequency: "yearly",  priority: 0.5 },
+    { path: "/privacy",  changeFrequency: "yearly",  priority: 0.3 },
+    { path: "/terms",    changeFrequency: "yearly",  priority: 0.3 },
+    { path: "/about",    changeFrequency: "yearly",  priority: 0.4 },
   ];
 
-  // Dynamic blog posts
+  // Static pages across all configured locales with hreflang alternates
+  const staticPages: MetadataRoute.Sitemap = staticRoutes.flatMap(({ path, changeFrequency, priority }) => {
+    const languages = buildLanguageAlternates(path);
+    return routing.locales.map((locale) => ({
+      url: `${BASE_URL}/${locale}${path}`,
+      lastModified: now,
+      changeFrequency,
+      priority,
+      alternates: { languages },
+    }));
+  });
+
+  // Dynamic blog posts across all configured locales with hreflang alternates
   let blogPages: MetadataRoute.Sitemap = [];
   try {
     const db = getDb();
@@ -27,12 +53,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .order("sort_order");
 
     if (posts) {
-      blogPages = posts.map((post: { slug: string; updated_at: string }) => ({
-        url: `${BASE_URL}/en/blog/${post.slug}`,
-        lastModified: new Date(post.updated_at),
-        changeFrequency: "monthly" as const,
-        priority: 0.7,
-      }));
+      blogPages = posts.flatMap((post: { slug: string; updated_at: string }) => {
+        const path = `/blog/${post.slug}`;
+        const languages = buildLanguageAlternates(path);
+        const lastModified = new Date(post.updated_at);
+        return routing.locales.map((locale) => ({
+          url: `${BASE_URL}/${locale}${path}`,
+          lastModified,
+          changeFrequency: "monthly" as const,
+          priority: 0.7,
+          alternates: { languages },
+        }));
+      });
     }
   } catch {
     // DB unavailable during build — skip dynamic pages

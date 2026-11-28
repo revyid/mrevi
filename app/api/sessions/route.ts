@@ -46,9 +46,10 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const enriched = (sessions || []).map((s) => ({
-      ...s,
-      is_current: s.token === currentToken,
+    // Strip raw session token from API response
+    const enriched = (sessions || []).map(({ token, ...rest }) => ({
+      ...rest,
+      is_current: token === currentToken,
     }));
 
     return NextResponse.json({ sessions: enriched });

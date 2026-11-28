@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { Link } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -95,26 +95,23 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
           // Known routes are translated; admin-managed links keep their label.
           const tkey = link.tkey || HREF_TKEYS[link.href];
           const label = tkey ? t(tkey) : link.label;
-          const button = (
-            <Button
-              variant="ghost"
-              className={cn(
-                "h-11 min-w-11 gap-2 rounded-full px-3",
-                isActive ? "bg-white/10 text-white" : "text-white/50 hover:text-white hover:bg-white/5"
-              )}
-            >
+          const linkClass = cn(
+            buttonVariants({ variant: "ghost" }),
+            "h-11 min-w-11 gap-2 rounded-full px-3",
+            isActive ? "bg-white/10 text-white" : "text-white/65 hover:text-white hover:bg-white/5"
+          );
+          const content = (
+            <>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 shrink-0">
                 <path d={link.icon} />
               </svg>
               <span className="hidden lg:inline text-sm whitespace-nowrap">{label}</span>
-            </Button>
+            </>
           );
-          // Render plain <a> for absolute URLs so the browser handles them
-          // natively; <Link> for internal routes so next-intl can locale-prefix.
           return isExternalUrl(link.href) ? (
-            <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={label}>{button}</a>
+            <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={label} className={linkClass}>{content}</a>
           ) : (
-            <Link key={link.href} href={link.href as any} aria-current={isActive ? "page" : undefined} aria-label={label}>{button}</Link>
+            <Link key={link.href} href={link.href as any} aria-current={isActive ? "page" : undefined} aria-label={label} className={linkClass}>{content}</Link>
           );
         })}
 
@@ -162,7 +159,7 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+              <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                 <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                   <polyline points="16 17 21 12 16 7" />
@@ -175,15 +172,13 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
           </>
         ) : (
           <>
-          <Link href="/login" aria-label={t("login")}>
-            <Button variant="ghost" className="h-11 min-w-11 rounded-full px-3 flex items-center gap-2 whitespace-nowrap text-white/70 hover:text-white hover:bg-white/5">
-              <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-                <polyline points="10 17 15 12 10 7" />
-                <line x1="15" y1="12" x2="3" y2="12" />
-              </svg>
-              {t("login")}
-            </Button>
+          <Link href="/login" aria-label={t("login")} className={cn(buttonVariants({ variant: "ghost" }), "h-11 min-w-11 rounded-full px-3 flex items-center gap-2 whitespace-nowrap text-white/75 hover:text-white hover:bg-white/5")}>
+            <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            {t("login")}
           </Link>
           <LocaleDropdown />
           </>

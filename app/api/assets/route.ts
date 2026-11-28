@@ -5,6 +5,8 @@ const cloudName = process.env.CLOUDINARY_CLOUD_NAME!;
 const apiKey = process.env.CLOUDINARY_API_KEY!;
 const apiSecret = process.env.CLOUDINARY_API_SECRET!;
 
+const VALID_FOLDER_RE = /^[a-zA-Z0-9][a-zA-Z0-9_/-]{0,63}$/;
+
 function getAuth() {
   return "Basic " + Buffer.from(`${apiKey}:${apiSecret}`).toString("base64");
 }
@@ -18,8 +20,13 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
-    const folder = searchParams.get("folder") || "mrevi";
-    const maxResults = searchParams.get("max_results") || "30";
+    const folder = (searchParams.get("folder") || "mrevi").trim();
+    if (!VALID_FOLDER_RE.test(folder) || folder.includes("..")) {
+      return NextResponse.json({ error: "Invalid folder parameter" }, { status: 400 });
+    }
+
+    const rawMax = parseInt(searchParams.get("max_results") || "30", 10);
+    const maxResults = String(Number.isFinite(rawMax) ? Math.min(Math.max(rawMax, 1), 100) : 30);
     const nextCursor = searchParams.get("next_cursor") || undefined;
 
     const body: Record<string, string> = {
@@ -83,7 +90,7 @@ export async function DELETE(request: NextRequest) {
 
     const { public_id } = await request.json();
 
-    if (!public_id) {
+    if (!public_id || typeof public_id !== "string") {
       return NextResponse.json({ error: "public_id is required" }, { status: 400 });
     }
 

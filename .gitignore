@@ -41,6 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
-
 dev-server*.log
+
+# local tooling / audit artifacts
+.agents/
+graphify-out/
+testscreens/

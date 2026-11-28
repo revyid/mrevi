@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { getBlogPost } from "@/app/actions/content";
 import sanitizeHtml from "sanitize-html";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
 const BASE_URL = "https://www.revy.my.id";
@@ -88,13 +88,11 @@ export default async function BlogPostPage({
 
   return (
     <article className="max-w-3xl mx-auto py-8 space-y-8 px-4 sm:px-6 min-w-0 overflow-x-hidden">
-      <Link href="/blog">
-        <Button variant="ghost" size="sm">
-          <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M19 12H5 M12 19l-7-7 7-7" />
-          </svg>
-          {t("backToBlog")}
-        </Button>
+      <Link href="/blog" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+        <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M19 12H5 M12 19l-7-7 7-7" />
+        </svg>
+        {t("backToBlog")}
       </Link>
 
       <div className="space-y-4">
@@ -119,13 +117,11 @@ export default async function BlogPostPage({
       <Separator />
 
       <div className="flex justify-center">
-        <Link href="/blog">
-          <Button variant="outline">
-            <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5 M12 19l-7-7 7-7" />
-            </svg>
-            {t("backToAllPosts")}
-          </Button>
+        <Link href="/blog" className={buttonVariants({ variant: "outline" })}>
+          <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M19 12H5 M12 19l-7-7 7-7" />
+          </svg>
+          {t("backToAllPosts")}
         </Link>
       </div>
     </article>

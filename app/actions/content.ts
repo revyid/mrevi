@@ -18,6 +18,12 @@ import {
 // Translatable (free-text) fields per base table. Non-text fields (href,
 // image, icon, slug, dates) are never translated: for a non-en locale they
 // are ignored on write and never overlaid on read.
+// Strict column allowlists for dynamic field updates (prevents arbitrary column overwrite).
+const ALLOWED_PROJECT_FIELDS = new Set(["title", "subtitle", "href", "image", "sort_order"]);
+const ALLOWED_EXPERIENCE_FIELDS = new Set(["company", "description", "period", "sort_order"]);
+const ALLOWED_TOOL_FIELDS = new Set(["name", "category", "href", "icon", "sort_order"]);
+const ALLOWED_BLOG_POST_FIELDS = new Set(["title", "excerpt", "content", "slug", "date", "read_time", "sort_order"]);
+
 const CONTENT_FIELDS: Record<string, string[]> = {
   projects: ["title", "subtitle"],
   journey: ["company", "description", "period"],
@@ -351,6 +357,7 @@ export async function createProject(data: {
 
 export async function updateProject(id: string, field: string, value: string, locale: string = "en") {
   await requireAdmin();
+  if (!ALLOWED_PROJECT_FIELDS.has(field)) return { success: false, error: "Invalid field" };
   const loc = normalizeLocale(locale);
   if (loc !== "en") {
     if (!CONTENT_FIELDS.projects.includes(field)) return { success: true, error: undefined as string | undefined };
@@ -407,6 +414,7 @@ export async function createExperience(data: {
 
 export async function updateExperience(id: string, field: string, value: string, locale: string = "en") {
   await requireAdmin();
+  if (!ALLOWED_EXPERIENCE_FIELDS.has(field)) return { success: false, error: "Invalid field" };
   const loc = normalizeLocale(locale);
   if (loc !== "en") {
     if (!CONTENT_FIELDS.journey.includes(field)) return { success: true, error: undefined as string | undefined };
@@ -464,6 +472,7 @@ export async function createTool(data: {
 
 export async function updateTool(id: string, field: string, value: string, locale: string = "en") {
   await requireAdmin();
+  if (!ALLOWED_TOOL_FIELDS.has(field)) return { success: false, error: "Invalid field" };
   const loc = normalizeLocale(locale);
   if (loc !== "en") {
     if (!CONTENT_FIELDS.tools.includes(field)) return { success: true, error: undefined as string | undefined };
@@ -539,6 +548,7 @@ export async function createBlogPost(data: {
 
 export async function updateBlogPost(id: string, field: string, value: string, locale: string = "en") {
   await requireAdmin();
+  if (!ALLOWED_BLOG_POST_FIELDS.has(field)) return { success: false, error: "Invalid field" };
   const loc = normalizeLocale(locale);
   if (loc !== "en") {
     if (!CONTENT_FIELDS.blog_posts.includes(field)) return { success: true, error: undefined as string | undefined };

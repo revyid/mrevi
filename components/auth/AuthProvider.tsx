@@ -6,6 +6,8 @@ import { getToken, clearToken, decodeToken, apiFetch } from "@/lib/api-client";
 import { getBrowserSupabase } from "@/lib/supabase-client";
 import { clearSessionCookie } from "@/app/actions/auth";
 
+const SUPPORTED_LOCALES = new Set(["en", "id", "fr", "es", "de"]);
+
 interface AuthUser {
   id: string;
   role: string;
@@ -102,7 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // to the auth domain.
     const authBase = process.env.NEXT_PUBLIC_AUTH_URL || "https://api.revy.my.id";
     const segments = window.location.pathname.split("/");
-    const locale = segments[1] === "en" || segments[1] === "id" ? segments[1] : "";
+    const locale = SUPPORTED_LOCALES.has(segments[1]) ? segments[1] : "en";
     const loginUrl = `${window.location.origin}/${locale}/login`;
     window.location.href = `${authBase}/api/auth/logout?redirect_uri=${encodeURIComponent(loginUrl)}`;
   }, []);

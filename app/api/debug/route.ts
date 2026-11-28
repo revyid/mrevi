@@ -3,6 +3,11 @@ import { getSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
 export async function GET() {
+  // Never expose debug endpoint in production
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Not Found" }, { status: 404 });
+  }
+
   // Require admin — never expose internals to unauthenticated requests
   const user = await getSession();
   if (!user || user.role !== "admin") {
@@ -23,7 +28,7 @@ export async function GET() {
         hasJwtSecret: !!process.env.JWT_SECRET,
       },
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

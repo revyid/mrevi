@@ -11,7 +11,7 @@ const isDev = process.env.NODE_ENV !== "production";
 //   middleware, which is too risky to add without runtime verification.
 // - style-src keeps 'unsafe-inline': Next injects inline styles for fonts/CSS.
 // - 'unsafe-eval' is dev-only (React refresh); prod builds don't need it.
-// - cdn.jsdelivr.net is only used by /en/sandbox (pyodide + typescript), so it
+// - cdn.jsdelivr.net is only used by /:locale/sandbox (pyodide + typescript), so it
 //   is scoped to that route below instead of being allowed site-wide.
 function buildCsp({ allowJsdelivr = false, allowWasm = false }: { allowJsdelivr?: boolean; allowWasm?: boolean } = {}) {
   const jsdelivr = allowJsdelivr ? " https://cdn.jsdelivr.net" : "";
@@ -31,11 +31,9 @@ function buildCsp({ allowJsdelivr = false, allowWasm = false }: { allowJsdelivr?
 
 const securityHeaders = [
   // Prevent clickjacking
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Frame-Options", value: "DENY" },
   // Prevent MIME-type sniffing
   { key: "X-Content-Type-Options", value: "nosniff" },
-  // Enable XSS filter in older browsers
-  { key: "X-XSS-Protection", value: "1; mode=block" },
   // Control referrer information
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Enforce HTTPS for 1 year
@@ -90,9 +88,9 @@ const nextConfig: NextConfig = {
       },
       // Sandbox loads pyodide/typescript from cdn.jsdelivr.net and compiles wasm.
       // Last matching rule wins per key (Next headers docs), so this overrides
-      // the strict CSP on that route only.
+      // the strict CSP on that route across all locales.
       {
-        source: "/en/sandbox",
+        source: "/:locale/sandbox",
         headers: [
           {
             key: "Content-Security-Policy",

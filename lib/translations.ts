@@ -356,9 +356,10 @@ export async function getTranslations(
       for (const r of rows) flat[r.key] = r.text;
 
       // Auto-translate after response so the user never waits on the API.
+      const rowsByKey = new Map(rows.map((x) => [x.key, x]));
       const stale = enRows
         .filter((r) => {
-          const cur = rows.find((x) => x.key === r.key);
+          const cur = rowsByKey.get(r.key);
           return !cur || cur.source_hash !== hashText(r.text);
         })
         .map((r) => r.key);
@@ -394,7 +395,7 @@ export async function translateText(
     const url = `${base}?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(
       `${from.toUpperCase()}|${to.toUpperCase()}`
     )}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null;
     const json = (await res.json()) as {
       responseStatus?: number;

@@ -1,8 +1,15 @@
 import type { MetadataRoute } from "next";
+import { routing } from "@/i18n/routing";
 
 const BASE_URL = "https://www.revy.my.id";
 
+const PRIVATE_LOCALE_PATHS = ["admin", "profile", "login", "register", "sandbox"];
+
 export default function robots(): MetadataRoute.Robots {
+  const localizedDisallows = routing.locales.flatMap((locale) =>
+    PRIVATE_LOCALE_PATHS.map((segment) => `/${locale}/${segment}`)
+  );
+
   return {
     rules: [
       {
@@ -10,10 +17,10 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: [
           "/api/",
-          "/en/admin", "/id/admin",
-          "/en/profile", "/id/profile",
-          "/en/login", "/id/login", "/en/register", "/id/register",
-          "/coming-soon", "/maintenance", "/sandbox",
+          ...localizedDisallows,
+          "/coming-soon",
+          "/maintenance",
+          "/sandbox",
         ],
       },
     ],

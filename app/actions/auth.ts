@@ -2,10 +2,10 @@
 
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import {
   deleteSession,
   deleteAccount as authDeleteAccount,
+  getCurrentSessionToken,
   hashPassword,
   comparePassword,
 } from "@/lib/auth";
@@ -13,15 +13,22 @@ import { getDb } from "@/lib/db";
 
 const DEBUG = process.env.NODE_ENV !== "production" || process.env.AUTH_DEBUG === "true";
 
-function serverAuthLog(label: string, data?: unknown) {
-  if (DEBUG) console.log(`[Auth Server] ${label}`, data !== undefined ? data : "");
-}
-
 function serverAuthError(label: string, err: unknown) {
   console.error(`[Auth Server Error] ${label}`, err);
   if (DEBUG && err instanceof Error) {
     console.error("  message:", err.message);
     console.error("  stack:", err.stack);
+  }
+}
+
+function isAllowedHttpUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true; // allow clearing the field
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
   }
 }
 
@@ -78,12 +85,45 @@ export async function updateProfile(
     const userId = currentUser.id;
     const db = getDb();
     const updateData: Record<string, string> = {};
-    if (data.name !== undefined) updateData.name = data.name;
-    if (data.avatarUrl !== undefined) updateData.avatar_url = data.avatarUrl;
-    if (data.bio !== undefined) updateData.bio = data.bio;
-    if (data.website !== undefined) updateData.website = data.website;
+
+    if (data.name !== undefined) {
+      const name = data.name.trim();
+      if (name.length > 100) {
+        return { success: false, error: "Name must be 100 characters or fewer" };
+      }
+      updateData.name = name;
+    }
+
+    if (data.bio !== undefined) {
+      if (data.bio.length > 2000) {
+        return { success: false, error: "Bio must be 2000 characters or fewer" };
+      }
+      updateData.bio = data.bio;
+    }
+
+    if (data.avatarUrl !== undefined) {
+      if (!isAllowedHttpUrl(data.avatarUrl)) {
+        return { success: false, error: "Avatar URL must use http:// or https://" };
+      }
+      updateData.avatar_url = data.avatarUrl.trim();
+    }
+
+    if (data.website !== undefined) {
+      if (!isAllowedHttpUrl(data.website)) {
+        return { success: false, error: "Website URL must use http:// or https://" };
+      }
+      updateData.website = data.website.trim();
+    }
+
+    if (data.githubReadmeUrl !== undefined) {
+      if (!isAllowedHttpUrl(data.githubReadmeUrl)) {
+        return { success: false, error: "GitHub README URL must use http:// or https://" };
+      }
+      updateData.github_readme_url = data.githubReadmeUrl.trim();
+    }
+
     if (data.dob !== undefined) updateData.dob = data.dob;
-    if (data.githubReadmeUrl !== undefined) updateData.github_readme_url = data.githubReadmeUrl;
+
     if (data.username !== undefined) {
       const username = data.username.trim().toLowerCase();
       if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)) {
@@ -108,9 +148,7 @@ export async function updateProfile(
     }
     if (error) return { success: false, error: error.message };
 
-    // Only the "en" locale exists in routing — revalidating /id/* paths is a no-op.
-    revalidatePath("/en/profile");
-    revalidatePath("/en");
+    revalidatePath("/", "layout");
     return { success: true };
   } catch {
     return { success: false, error: "Failed to update profile" };
@@ -125,6 +163,10 @@ export async function changePassword(
     const { getSession } = await import("@/lib/auth");
     const user = await getSession();
     if (!user) return { success: false, error: "Not authenticated" };
+
+    if (typeof newPassword !== "string" || newPassword.length < 8 || newPassword.length > 72) {
+      return { success: false, error: "New password must be between 8 and 72 characters" };
+    }
 
     const db = getDb();
     const { data: userData, error: fetchError } = await db
@@ -143,6 +185,15 @@ export async function changePassword(
     const newHash = await hashPassword(newPassword);
     const { error } = await db.from("users").update({ password_hash: newHash }).eq("id", user.id);
     if (error) return { success: false, error: error.message };
+
+    // Revoke all other active sessions for this user after password change
+    const currentToken = await getCurrentSessionToken();
+    if (currentToken) {
+      await db.from("sessions").delete().eq("user_id", user.id).neq("token", currentToken);
+    } else {
+      await db.from("sessions").delete().eq("user_id", user.id);
+    }
+
     return { success: true };
   } catch {
     return { success: false, error: "Failed to change password" };

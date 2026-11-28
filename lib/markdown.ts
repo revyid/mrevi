@@ -1,7 +1,7 @@
 // Minimal GitHub-style markdown -> sanitized HTML (no new dependencies).
 // Supports inline HTML blocks like GitHub profile READMEs (div/picture/img/a)
-// via sanitize-html with a README-style allowlist: scripts, event handlers,
-// forms, styles and everything else unsafe is stripped before markdown runs.
+// via sanitize-html with a README-style allowlist. Sanitization runs both
+// before and after all markdown/URL transformations to prevent Stored XSS.
 
 import sanitizeHtml from "sanitize-html";
 
@@ -19,8 +19,8 @@ const BIO_TAGS = [
 const BIO_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: BIO_TAGS,
   allowedAttributes: {
-    "*": ["align", "class", "id"],
-    a: ["href", "rel", "title"],
+    "*": ["align"],
+    a: ["href", "rel", "title", "target"],
     img: ["src", "srcset", "alt", "width", "height"],
     source: ["src", "srcset", "media", "type"],
   },
@@ -29,14 +29,6 @@ const BIO_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
     a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer" }),
   },
 };
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 function inline(text: string): string {
   const code: string[] = [];
@@ -123,5 +115,8 @@ export function renderMarkdown(src: string, opts?: MarkdownOptions): string {
     }
     if (p.length) out.push(`<p>${p.join("<br>")}</p>`);
   }
-  return resolveBase(restore(out.join("\n")), opts);
+
+  // 4) Final sanitization pass AFTER inline() and resolveBase() to prevent Stored XSS.
+  const rendered = resolveBase(restore(out.join("\n")), opts);
+  return sanitizeHtml(rendered, BIO_SANITIZE_OPTIONS);
 }

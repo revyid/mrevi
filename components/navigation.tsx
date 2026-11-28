@@ -89,7 +89,7 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
   }
 
   return (
-    <nav className="flex items-center gap-1.5 p-2 rounded-2xl backdrop-blur-md bg-white/5 max-w-[calc(100vw-2.5rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav className="flex items-center gap-1.5 p-2 rounded-2xl backdrop-blur-md bg-white/5 max-w-[calc(100vw-1.5rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {links.map((link) => {
           const isActive = !isExternalUrl(link.href) && pathname === link.href;
           // Known routes are translated; admin-managed links keep their label.
@@ -97,7 +97,7 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
           const label = tkey ? t(tkey) : link.label;
           const linkClass = cn(
             buttonVariants({ variant: "ghost" }),
-            "h-11 min-w-11 gap-2 rounded-full px-3",
+            "h-10 sm:h-11 min-w-10 sm:min-w-11 shrink-0 gap-2 rounded-full px-2.5 sm:px-3",
             isActive ? "bg-white/10 text-white" : "text-white/65 hover:text-white hover:bg-white/5"
           );
           const content = (
@@ -105,7 +105,7 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 shrink-0">
                 <path d={link.icon} />
               </svg>
-              <span className="hidden lg:inline text-sm whitespace-nowrap">{label}</span>
+              <span className="hidden xl:inline text-sm whitespace-nowrap">{label}</span>
             </>
           );
           return isExternalUrl(link.href) ? (
@@ -115,7 +115,7 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
           );
         })}
 
-        <div className="size-px bg-white/10 mx-1" />
+        <div className="h-5 w-px shrink-0 bg-white/10 mx-0.5 sm:mx-1" />
 
         {user ? (
           <>
@@ -178,7 +178,7 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
               <polyline points="10 17 15 12 10 7" />
               <line x1="15" y1="12" x2="3" y2="12" />
             </svg>
-            {t("login")}
+            <span className="hidden sm:inline text-sm">{t("login")}</span>
           </Link>
           <LocaleDropdown />
           </>

@@ -84,7 +84,7 @@ export async function getSettings(locale: string = "en"): Promise<Record<string,
   const overlay = await getSettingsTranslations(loc);
   const merged = { ...base };
   for (const [k, v] of Object.entries(overlay)) {
-    if (isTranslatableSetting(k, base[k] ?? "")) merged[k] = v;
+    if (isTranslatableSetting(k, base[k] ?? "")) merged[k] = v.replace(/<\/?br\s*\/?>/gi, " ").replace(/\s{2,}/g, " ").trim();
   }
   scheduleSettingsAutoTranslate(loc, base);
   return merged;

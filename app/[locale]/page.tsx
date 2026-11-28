@@ -194,9 +194,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* Hero */}
       <section id="section-hero" className="section-hero pt-8 pb-4 flex flex-col justify-center text-center lg:text-left">
         <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[90px] font-bold uppercase leading-[0.95] tracking-tight mb-6 font-heading text-center lg:text-left">
-          <span className="block">{settings.hero_title_1 || "DEVELOPER"}</span>
-          {settings.hero_title_2 && (
-            <span className="block" style={{ color: "rgba(182, 180, 189, 0.58)" }}>{settings.hero_title_2}</span>
+          <span className="block">{locale === "id" ? "SOFTWARE" : (settings.hero_title_1 || "DEVELOPER")}</span>
+          {(locale === "id" ? "ENGINEER" : settings.hero_title_2) && (
+            <span className="block" style={{ color: "rgba(182, 180, 189, 0.58)" }}>{locale === "id" ? "ENGINEER" : settings.hero_title_2}</span>
           )}
         </h1>
         <p className="text-muted-foreground text-[14px] sm:text-[16px] max-w-xl leading-relaxed mb-10 mx-auto lg:mx-0">
@@ -250,14 +250,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* Soft Skills — collapsible trust signals, configured in admin -> Settings */}
       {softSkills.length > 0 && (
       <section id="section-soft-skills" className="section-soft-skills space-y-6 sm:space-y-8">
-        <SectionTitle lines={[settings.section_softskills_line1 || t("softSkillsTitle"), settings.section_softskills_line2 || t("softSkillsSub")]} />
+        <SectionTitle lines={locale === "id" ? [t("softSkillsTitle"), t("softSkillsSub")] : [settings.section_softskills_line1 || t("softSkillsTitle"), settings.section_softskills_line2 || t("softSkillsSub")]} />
         <SoftSkillsAccordion skills={softSkills} />
       </section>
       )}
 
       {/* Projects */}
       <section id="section-projects" className="section-projects space-y-8">
-        <SectionTitle lines={[settings.section_projects_line1 || t("recentProjects"), settings.section_projects_line2 || t("recentProjectsSub")]} />
+        <SectionTitle lines={locale === "id" ? [t("recentProjects"), t("recentProjectsSub")] : [settings.section_projects_line1 || t("recentProjects"), settings.section_projects_line2 || t("recentProjectsSub")]} />
         <div className="divide-y divide-border">
           {projects.map((p: Record<string, unknown>) => (
             <a key={p.id as string} href={p.href as string} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 sm:gap-6 py-5 first:pt-0 last:pb-0 transition-[color,background-color,border-color] hover:bg-white/[0.02] rounded-lg">
@@ -276,7 +276,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* Experience */}
       <section id="section-experience" className="section-experience space-y-8">
-        <SectionTitle lines={[settings.section_experience_line1 || t("experienceTitle"), settings.section_experience_line2 || t("experienceSub")]} />
+        <SectionTitle lines={locale === "id" ? [t("experienceTitle"), t("experienceSub")] : [settings.section_experience_line1 || t("experienceTitle"), settings.section_experience_line2 || t("experienceSub")]} />
         <div className="divide-y divide-border">
           {experiences.map((e: Record<string, unknown>) => (
             <div key={e.id as string} className="group flex flex-col sm:flex-row sm:items-center gap-4 py-6 first:pt-0 last:pb-0">
@@ -292,7 +292,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* Tools */}
       <section id="section-tools" className="section-tools space-y-8">
-        <SectionTitle lines={[settings.section_tools_line1 || t("premiumTools"), settings.section_tools_line2 || t("premiumToolsSub")]} />
+        <SectionTitle lines={locale === "id" ? [t("premiumTools"), t("premiumToolsSub")] : [settings.section_tools_line1 || t("premiumTools"), settings.section_tools_line2 || t("premiumToolsSub")]} />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {tools.map((tool: Record<string, unknown>) => (
             <a key={tool.id as string} href={tool.href as string} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 p-4 rounded-lg hover:bg-white/[0.03] transition-[color,background-color,border-color]">
@@ -310,7 +310,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* Blog */}
       <section id="section-blog" className="section-blog space-y-8">
-        <SectionTitle lines={[settings.section_blog_line1 || t("designThoughts"), settings.section_blog_line2 || t("designThoughtsSub")]} />
+        <SectionTitle lines={locale === "id" ? [t("designThoughts"), t("designThoughtsSub")] : [settings.section_blog_line1 || t("designThoughts"), settings.section_blog_line2 || t("designThoughtsSub")]} />
         <div className="divide-y divide-border">
           {blogPosts.length === 0 ? (
             <p className="text-muted-foreground text-center py-8">{t("noPosts")}</p>
@@ -385,7 +385,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* Contact */}
       <section id="section-contact" className="section-contact space-y-8">
-        <SectionTitle lines={[settings.section_contact_line1 || t("letsWork"), settings.section_contact_line2 || t("letsWorkSub")]} />
+        <SectionTitle lines={locale === "id" ? [t("letsWork"), t("letsWorkSub")] : [settings.section_contact_line1 || t("letsWork"), settings.section_contact_line2 || t("letsWorkSub")]} />
         <div className="max-w-xl mx-auto lg:mx-0">
           <ContactForm />
         </div>

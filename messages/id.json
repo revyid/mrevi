@@ -125,44 +125,46 @@
     "deletePost": "Hapus Postingan Blog"
   },
   "home": {
-    "heroDescription": "Bersemangat dalam menciptakan pengalaman pengguna yang intuitif dan menarik. Spesialis dalam mengubah ide menjadi produk yang indah.",
+    "heroDescription": "Bersemangat menciptakan pengalaman pengguna yang intuitif dan menarik. Spesialis dalam mengubah ide menjadi produk digital yang rapi.",
     "recentProjects": "PROYEK",
     "recentProjectsSub": "TERBARU",
-    "softSkillsTitle": "KECERDASIAN",
-    "softSkillsSub": "LUNAK",
-    "experienceTitle": "PERJALANAN",
-    "experienceSub": "SAYA",
-    "premiumTools": "ALAT",
-    "premiumToolsSub": "UNGGULAN",
-    "designThoughts": "DESAIN",
-    "designThoughtsSub": "PIKIRAN",
-    "letsWork": "AYO KERJA",
-    "letsWorkSub": "BERSAMA",
-    "noPosts": "Belum ada postingan blog."
+    "softSkillsTitle": "KEMAMPUAN",
+    "softSkillsSub": "NON-TEKNIS",
+    "experienceTitle": "RIWAYAT",
+    "experienceSub": "PENGALAMAN",
+    "premiumTools": "TEKNOLOGI",
+    "premiumToolsSub": "UTAMA",
+    "designThoughts": "CATATAN",
+    "designThoughtsSub": "TEKNIS",
+    "letsWork": "MARI BEKERJA",
+    "letsWorkSub": "SAMA.",
+    "noPosts": "Belum ada postingan blog.",
+    "heroTitle1": "SOFTWARE",
+    "heroTitle2": "ENGINEER"
   },
   "blog": {
-    "title": "DESAIN",
-    "titleSub": "PIKIRAN",
+    "title": "CATATAN",
+    "titleSub": "TEKNIS",
     "backToBlog": "Kembali ke Blog",
     "backToAllPosts": "Kembali ke Semua Postingan",
     "noPosts": "Belum ada postingan blog.",
     "readMore": "Baca selengkapnya"
   },
   "journey": {
-    "title": "PERJALANAN",
-    "titleSub": "SAYA"
+    "title": "RIWAYAT",
+    "titleSub": "PENGALAMAN"
   },
   "projects": {
     "title": "PROYEK",
     "titleSub": "TERBARU"
   },
   "tools": {
-    "title": "ALAT",
-    "titleSub": "UNGGULAN"
+    "title": "TEKNOLOGI",
+    "titleSub": "UTAMA"
   },
   "contact": {
-    "title": "AYO KERJA",
-    "titleSub": "BERSAMA",
+    "title": "MARI BEKERJA",
+    "titleSub": "SAMA.",
     "name": "Nama Anda",
     "email": "Email Anda",
     "message": "Pesan Anda",
@@ -190,7 +192,8 @@
     "description": "Kami memakai Vercel Analytics untuk melihat halaman mana yang paling membantu Anda. Kami mengirim data hanya jika Anda menerima. Kami tidak melacak apa pun sebelum itu. Lihat",
     "privacyLink": "Kebijakan Privasi",
     "accept": "Terima",
-    "decline": "Tolak"
+    "decline": "Tolak",
+    "changeChoice": "Preferensi Cookie"
   },
   "legal": {
     "privacyLabel": "Kebijakan Privasi",

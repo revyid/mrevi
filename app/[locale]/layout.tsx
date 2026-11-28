@@ -102,8 +102,16 @@ export async function LocaleLayout({
     getSettings(locale),
     getNavigationLinks(locale),
     getTheme(),
-    getTranslations("legal"),
+    getTranslations("legal").catch(() => null),
   ]);
+
+  const safeLegal = (key: string, fallback: string) => {
+    try {
+      return tLegal && tLegal.has(key) ? tLegal(key) : fallback;
+    } catch {
+      return fallback;
+    }
+  };
 
   const shellUser = user
     ? { id: user.id, name: user.name, role: user.role, avatar_url: user.avatar_url }
@@ -114,8 +122,8 @@ export async function LocaleLayout({
     "Self-taught developer and student at SMAN 1 Bungo, Indonesia.";
 
   const legalLinks = [
-    { href: "/privacy", label: tLegal("privacyLabel") },
-    { href: "/terms", label: tLegal("termsLabel") },
+    { href: "/privacy", label: safeLegal("privacyLabel", locale === "id" ? "Kebijakan Privasi" : "Privacy Policy") },
+    { href: "/terms", label: safeLegal("termsLabel", locale === "id" ? "Syarat & Ketentuan" : "Terms of Service") },
   ];
 
   return (
@@ -154,10 +162,16 @@ export async function LocaleLayout({
 }
 
 async function SkipLink() {
-  const t = await getTranslations("skip");
+  let label = "Skip to content";
+  try {
+    const t = await getTranslations("skip");
+    if (t.has("toContent")) label = t("toContent");
+  } catch {
+    // fallback if DB translations table does not yet have skip.toContent
+  }
   return (
     <a href="#content" className="skip-link">
-      {t("toContent")}
+      {label}
     </a>
   );
 }

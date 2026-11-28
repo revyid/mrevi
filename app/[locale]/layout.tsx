@@ -9,6 +9,8 @@ import { AppShell } from "@/components/AppShell";
 import { ViewportLogger } from "@/components/viewport-logger";
 import { Providers } from "@/components/providers";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { Preloader } from "@/components/Preloader";
+import { TrafficBeacon } from "@/components/TrafficBeacon";
 import { ConsentBanner } from "@/components/consent-banner";
 import { getSession } from "@/lib/auth";
 import { getSettings, getNavigationLinks, getTheme } from "@/app/actions/content";
@@ -115,6 +117,8 @@ export async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <ThemeProvider theme={savedTheme} />
+            <Preloader label="M. REVI RAMADHAN" />
+            <TrafficBeacon site="porto" />
             <ViewportLogger />
             <ConsentBanner />
             <SkipLink locale={locale} />

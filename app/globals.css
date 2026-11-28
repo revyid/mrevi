@@ -251,6 +251,88 @@ section[id],
   outline-offset: 2px;
 }
 
+
+/* ============================================================
+   Micro-Animations, Transitions & Preloader Motion Utilities
+   ============================================================ */
+@keyframes panelEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cardRise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes radarSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(720%);
+  }
+}
+
+@keyframes threatPing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0.75;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.85);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes preloaderBar {
+  0% {
+    transform: scaleX(0.08);
+  }
+  65% {
+    transform: scaleX(0.84);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@utility animate-panel-enter {
+  animation: panelEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-card-rise {
+  animation: cardRise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-radar-sweep {
+  animation: radarSweep 4.8s linear infinite;
+}
+
+@utility animate-threat-ping {
+  animation: threatPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@utility animate-preloader-bar {
+  animation: preloaderBar 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Honor reduced-motion without freezing active loading indicators */
 @media (prefers-reduced-motion: reduce) {
   html {

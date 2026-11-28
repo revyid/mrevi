@@ -48,8 +48,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --animate-accordion-down: accordion-down 0.2s cubic-bezier(0.32, 0.72, 0, 1);
-  --animate-accordion-up: accordion-up 0.16s cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-accordion-down: accordion-down 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-accordion-up: accordion-up 0.24s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 :root {
@@ -501,10 +501,41 @@ section[id],
   will-change: transform;
 }
 
+/* --- Lightweight Scroll Reveal (.hello-rv / .hello-rv.in) --- */
+.hello-rv {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 640ms var(--hello-out),
+    filter 640ms var(--hello-out),
+    transform 640ms var(--hello-out);
+  will-change: opacity, filter, transform;
+}
+
+.hello-rv.in {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
 /* --- Lightweight Hello UI Kit component transitions --- */
 [data-slot="button"] {
-  transition-property: color, background-color, border-color, transform, opacity;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 340ms;
+  transition-timing-function: var(--hello-out);
+}
+
+[data-slot="card"] {
+  transition-property: border-color, box-shadow, background-color;
   transition-duration: 360ms;
+  transition-timing-function: var(--hello-out);
+}
+
+[data-slot="badge"] {
+  transition-property: color, background-color, border-color, transform, opacity;
+  transition-duration: 300ms;
   transition-timing-function: var(--hello-out);
 }
 
@@ -519,6 +550,41 @@ section[id],
 [data-slot="switch-thumb"] {
   transition-duration: 400ms;
   transition-timing-function: var(--hello-out);
+}
+
+[data-slot="accordion-trigger"] {
+  transition-property: color, background-color, border-color, opacity;
+  transition-duration: 320ms;
+  transition-timing-function: var(--hello-out);
+}
+
+[data-slot="accordion-content"] {
+  transition: height 360ms var(--hello-out);
+}
+
+[data-slot="accordion-content"][data-ending-style] {
+  transition: height 240ms var(--hello-out2);
+}
+
+[data-slot="accordion-content-inner"] {
+  transition:
+    opacity 360ms var(--hello-out),
+    filter 360ms var(--hello-out),
+    transform 360ms var(--hello-out);
+}
+
+[data-slot="accordion-content"][data-starting-style] [data-slot="accordion-content-inner"],
+[data-slot="accordion-content"][data-ending-style] [data-slot="accordion-content-inner"] {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translate3d(0, 6px, 0);
+}
+
+[data-slot="accordion-content"][data-ending-style] [data-slot="accordion-content-inner"] {
+  transition:
+    opacity 220ms var(--hello-out2),
+    filter 220ms var(--hello-out2),
+    transform 220ms var(--hello-out2);
 }
 
 @keyframes helloOverlayIn {
@@ -560,23 +626,60 @@ section[id],
   }
 }
 
+@keyframes helloMenuOut {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, -4px, 0) scale(0.98);
+  }
+}
+
+[data-slot="dialog-overlay"],
+[data-slot="alert-dialog-overlay"],
+[data-slot="sheet-overlay"] {
+  transition: opacity 320ms var(--hello-out);
+}
+
+[data-slot="dialog-overlay"][data-ending-style],
+[data-slot="alert-dialog-overlay"][data-ending-style],
+[data-slot="sheet-overlay"][data-ending-style] {
+  transition: opacity 220ms var(--hello-out2);
+}
+
 [data-slot="dialog-content"][data-open],
 [data-slot="alert-dialog-content"][data-open] {
-  animation: helloOverlayIn 480ms var(--hello-out) both;
+  animation: helloOverlayIn 460ms var(--hello-out) both;
 }
 
 [data-slot="dialog-content"][data-closed],
 [data-slot="alert-dialog-content"][data-closed] {
-  animation: helloOverlayOut 320ms var(--hello-out2) both;
+  animation: helloOverlayOut 280ms var(--hello-out2) both;
 }
 
-[data-slot="dropdown-menu-content"][data-open] {
-  animation: helloMenuIn 380ms var(--hello-out) both;
+[data-slot="dropdown-menu-content"][data-open],
+[data-slot="dropdown-menu-sub-content"][data-open] {
+  animation: helloMenuIn 340ms var(--hello-out) both;
+}
+
+[data-slot="dropdown-menu-content"][data-closed],
+[data-slot="dropdown-menu-sub-content"][data-closed] {
+  animation: helloMenuOut 220ms var(--hello-out2) both;
 }
 
 [data-slot="sheet-content"] {
+  transition-property: transform, opacity, filter;
   transition-timing-function: var(--hello-out) !important;
-  transition-duration: 520ms !important;
+  transition-duration: 480ms !important;
+}
+
+[data-slot="sheet-content"][data-ending-style] {
+  transition-timing-function: var(--hello-out2) !important;
+  transition-duration: 300ms !important;
 }
 
 [data-sonner-toast] {
@@ -587,6 +690,11 @@ section[id],
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
+  }
+  .hello-rv {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
   }
   *:not([role="status"]):not(.animate-spin):not(.dmx-dot),
   *:not([role="status"]):not(.animate-spin):not(.dmx-dot)::before,

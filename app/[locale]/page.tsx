@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ContactForm } from "@/components/contact-form";
 import { ConsentReopen } from "@/components/consent-banner";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { SoftSkillsAccordion, type SoftSkill } from "@/components/soft-skills-accordion";
 import { getSettings, getProjects, getExperiences, getTools, getBlogPosts } from "@/app/actions/content";
 import { getShowcaseDemos } from "@/app/actions/biz";
@@ -240,6 +241,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       />
     <div className="space-y-16 lg:space-y-24 w-full">
       {/* Hero */}
+      <ScrollReveal>
       <section id="section-hero" className="section-hero pt-8 pb-4 flex flex-col justify-center text-center lg:text-left">
         <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[90px] font-bold uppercase leading-[0.95] tracking-tight mb-6 font-heading text-center lg:text-left">
           <span className="block">{lh ? lh.hero[0] : (settings.hero_title_1 || "DEVELOPER")}</span>
@@ -263,9 +265,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         )}
       </section>
+      </ScrollReveal>
 
       {/* Skill Cards */}
       {skillCards.length > 0 && (
+      <ScrollReveal>
       <section id="section-skill-cards" className="section-skill-cards grid sm:grid-cols-2 gap-4">
         {skillCards.map((card) => {
           const isAccent = card.type === "accent";
@@ -285,7 +289,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               )}
               <div className="flex items-end justify-between gap-3 relative z-10">
                 <p className="text-[13px] sm:text-[16px] font-medium leading-[120%] max-w-[70%]">{card.text}</p>
-                <Link href={card.href as any} className={`shrink-0 w-10 h-10 flex items-center justify-center rounded-full border transition-[color,background-color,border-color] ${isAccent ? "border-white/30 bg-white/10 hover:bg-white hover:text-accent" : "border-primary-foreground/30 bg-primary-foreground/10 hover:bg-primary-foreground hover:text-primary"}`}>
+                <Link href={card.href as any} className={`shrink-0 w-10 h-10 flex items-center justify-center rounded-full border transition-[color,background-color,border-color,transform] duration-300 ease-[var(--hello-out)] active:scale-[0.97] ${isAccent ? "border-white/30 bg-white/10 hover:bg-white hover:text-accent" : "border-primary-foreground/30 bg-primary-foreground/10 hover:bg-primary-foreground hover:text-primary"}`}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15 5l-1.41 1.41L18.17 11H2v2h16.17l-4.59 4.59L15 19l7-7-7-7z" /></svg>
                 </Link>
               </div>
@@ -293,41 +297,47 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           );
         })}
       </section>
+      </ScrollReveal>
       )}
 
       {/* Soft Skills — collapsible trust signals, configured in admin -> Settings */}
       {softSkills.length > 0 && (
+      <ScrollReveal>
       <section id="section-soft-skills" className="section-soft-skills space-y-6 sm:space-y-8">
         <SectionTitle lines={lh ? lh.softSkills : [settings.section_softskills_line1 || t("softSkillsTitle"), settings.section_softskills_line2 || t("softSkillsSub")]} />
         <SoftSkillsAccordion skills={softSkills} />
       </section>
+      </ScrollReveal>
       )}
 
       {/* Projects */}
+      <ScrollReveal>
       <section id="section-projects" className="section-projects space-y-8">
         <SectionTitle lines={lh ? lh.projects : [settings.section_projects_line1 || t("recentProjects"), settings.section_projects_line2 || t("recentProjectsSub")]} />
         <div className="divide-y divide-border">
           {projects.map((p: Record<string, unknown>) => (
-            <a key={p.id as string} href={p.href as string} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 sm:gap-6 py-5 first:pt-0 last:pb-0 transition-[color,background-color,border-color] hover:bg-white/[0.02] rounded-lg">
-              <div className="shrink-0 opacity-40 group-hover:opacity-100 transition-opacity"><ArrowIcon /></div>
+            <a key={p.id as string} href={p.href as string} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 sm:gap-6 py-5 first:pt-0 last:pb-0 rounded-lg px-2 -mx-2 hover:bg-white/[0.03] hover:pl-4 transition-[background-color,padding-left] duration-300 ease-[var(--hello-out)]">
+              <div className="shrink-0 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-[opacity,transform] duration-300 ease-[var(--hello-out)]"><ArrowIcon /></div>
               <div className="shrink-0 w-[90px] h-[68px] sm:w-[110px] sm:h-[80px] md:w-[130px] md:h-[90px] rounded-xl overflow-hidden bg-muted border border-border">
-                <img src={p.image as string} alt={p.title as string} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200 ease-out" loading="lazy" />
+                <img src={p.image as string} alt={p.title as string} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-[var(--hello-out)]" loading="lazy" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-[18px] sm:text-[24px] group-hover:text-primary transition-colors font-heading">{p.title as string}</h3>
+                <h3 className="font-semibold text-[18px] sm:text-[24px] group-hover:text-primary transition-colors duration-300 ease-[var(--hello-out)] font-heading">{p.title as string}</h3>
                 <p className="text-muted-foreground text-[14px] sm:text-[16px] mt-0.5">{p.subtitle as string}</p>
               </div>
             </a>
           ))}
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Experience */}
+      <ScrollReveal>
       <section id="section-experience" className="section-experience space-y-8">
         <SectionTitle lines={lh ? lh.experience : [settings.section_experience_line1 || t("experienceTitle"), settings.section_experience_line2 || t("experienceSub")]} />
         <div className="divide-y divide-border">
           {experiences.map((e: Record<string, unknown>) => (
-            <div key={e.id as string} className="group flex flex-col sm:flex-row sm:items-center gap-4 py-6 first:pt-0 last:pb-0">
+            <div key={e.id as string} className="group flex flex-col sm:flex-row sm:items-center gap-4 py-6 first:pt-0 last:pb-0 rounded-lg px-2 -mx-2 hover:bg-white/[0.03] hover:pl-4 transition-[background-color,padding-left] duration-300 ease-[var(--hello-out)]">
               <div className="flex-1 min-w-0 space-y-1">
                 <h3 className="font-semibold text-[18px] sm:text-[24px] text-foreground font-heading">{e.company as string}</h3>
                 <p className="text-muted-foreground text-[14px] sm:text-[16px] leading-relaxed max-w-2xl">{e.description as string}</p>
@@ -337,26 +347,30 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           ))}
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Tools */}
+      <ScrollReveal>
       <section id="section-tools" className="section-tools space-y-8">
         <SectionTitle lines={lh ? lh.tools : [settings.section_tools_line1 || t("premiumTools"), settings.section_tools_line2 || t("premiumToolsSub")]} />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {tools.map((tool: Record<string, unknown>) => (
-            <a key={tool.id as string} href={tool.href as string} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 p-4 rounded-lg hover:bg-white/[0.03] transition-[color,background-color,border-color]">
+            <a key={tool.id as string} href={tool.href as string} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 p-4 rounded-lg hover:bg-white/[0.03] hover:pl-5 transition-[background-color,padding-left] duration-300 ease-[var(--hello-out)]">
               <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0">
                 <img src={tool.icon as string} alt={tool.name as string} className="w-full h-full object-cover" loading="lazy" />
               </div>
               <div>
-                <h3 className="font-semibold text-[14px] sm:text-[16px] group-hover:text-primary transition-colors font-heading">{tool.name as string}</h3>
+                <h3 className="font-semibold text-[14px] sm:text-[16px] group-hover:text-primary transition-colors duration-300 ease-[var(--hello-out)] font-heading">{tool.name as string}</h3>
                 <p className="text-muted-foreground text-[12px] sm:text-[14px] mt-0.5">{tool.category as string}</p>
               </div>
             </a>
           ))}
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Blog */}
+      <ScrollReveal>
       <section id="section-blog" className="section-blog space-y-8">
         <SectionTitle lines={lh ? lh.blog : [settings.section_blog_line1 || t("designThoughts"), settings.section_blog_line2 || t("designThoughtsSub")]} />
         <div className="divide-y divide-border">
@@ -364,10 +378,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <p className="text-muted-foreground text-center py-8">{t("noPosts")}</p>
           ) : (
             blogPosts.map((p: Record<string, unknown>) => (
-              <Link key={p.id as string} href={`/blog/${p.slug as string}` as any} className="group flex items-start sm:items-center gap-6 py-6 first:pt-0 last:pb-0 transition-[color,background-color,border-color] hover:bg-white/[0.02] rounded-lg">
-                <div className="shrink-0 mt-1 sm:mt-0 opacity-40 group-hover:opacity-100 transition-opacity"><ArrowIcon /></div>
+              <Link key={p.id as string} href={`/blog/${p.slug as string}` as any} className="group flex items-start sm:items-center gap-6 py-6 first:pt-0 last:pb-0 rounded-lg px-2 -mx-2 hover:bg-white/[0.03] hover:pl-4 transition-[background-color,padding-left] duration-300 ease-[var(--hello-out)]">
+                <div className="shrink-0 mt-1 sm:mt-0 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-[opacity,transform] duration-300 ease-[var(--hello-out)]"><ArrowIcon /></div>
                 <div className="flex-1 min-w-0 space-y-1">
-                  <h3 className="font-semibold text-[24px] group-hover:text-primary transition-colors font-heading">{p.title as string}</h3>
+                  <h3 className="font-semibold text-[24px] group-hover:text-primary transition-colors duration-300 ease-[var(--hello-out)] font-heading">{p.title as string}</h3>
                   <p className="text-muted-foreground text-[16px] line-clamp-2 max-w-2xl">{p.excerpt as string}</p>
                 </div>
                 <div className="shrink-0 text-right hidden sm:block pl-4">
@@ -379,12 +393,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           )}
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Showcase — realtime business demos managed in the admin panel
           (Biz -> Demos tab, stored in site_settings key "showcase_demos" —
           the same "demo bisnis" data that powers the bisnis showcase
           landing). Section is hidden entirely when no demos exist. */}
       {showcaseDemos.length > 0 && (
+      <ScrollReveal>
       <section id="section-showcase" className="section-showcase space-y-8">
         <SectionTitle lines={["SHOWCASE"]} />
         <div className="divide-y divide-border">
@@ -392,11 +408,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             const inner = (
               <>
                 {p.href ? (
-                  <div className="shrink-0 opacity-40 group-hover:opacity-100 transition-opacity"><ArrowIcon /></div>
+                  <div className="shrink-0 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-[opacity,transform] duration-300 ease-[var(--hello-out)]"><ArrowIcon /></div>
                 ) : null}
                 <div className="shrink-0 w-[90px] h-[68px] sm:w-[110px] sm:h-[80px] md:w-[130px] md:h-[90px] rounded-xl overflow-hidden bg-muted border border-border">
                   {p.image ? (
-                    <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200 ease-out" loading="lazy" />
+                    <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-[var(--hello-out)]" loading="lazy" />
                   ) : p.emoji ? (
                     <div className="w-full h-full flex items-center justify-center text-2xl">{p.emoji}</div>
                   ) : (
@@ -405,7 +421,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-[18px] sm:text-[24px] group-hover:text-primary transition-colors font-heading">{p.name}</h3>
+                    <h3 className="font-semibold text-[18px] sm:text-[24px] group-hover:text-primary transition-colors duration-300 ease-[var(--hello-out)] font-heading">{p.name}</h3>
                     {p.tag && (
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">{p.tag}</span>
                     )}
@@ -416,7 +432,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </div>
               </>
             );
-            const rowClass = "group flex items-center gap-3 sm:gap-6 py-5 first:pt-0 last:pb-0 transition-[color,background-color,border-color] hover:bg-white/[0.02] rounded-lg -mx-2 px-2";
+            const rowClass = "group flex items-center gap-3 sm:gap-6 py-5 first:pt-0 last:pb-0 rounded-lg -mx-2 px-2 hover:bg-white/[0.03] hover:pl-4 transition-[background-color,padding-left] duration-300 ease-[var(--hello-out)]";
             return p.href ? (
               <a key={p.id} href={p.href} target="_blank" rel="noopener noreferrer" className={rowClass}>
                 {inner}
@@ -429,15 +445,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           })}
         </div>
       </section>
+      </ScrollReveal>
       )}
 
       {/* Contact */}
+      <ScrollReveal>
       <section id="section-contact" className="section-contact space-y-8">
         <SectionTitle lines={lh ? lh.contact : [settings.section_contact_line1 || t("letsWork"), settings.section_contact_line2 || t("letsWorkSub")]} />
         <div className="max-w-xl mx-auto lg:mx-0">
           <ContactForm />
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Footer — legal links + credit links (Credit 1 / Credit 2) with plain-text fallback */}
       <footer className="py-8 text-center border-t border-border space-y-3">
@@ -470,4 +489,3 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 function FooterLegalLink({ href, label }: { href: string; label: string }) {
   return <Link href={href as any} className="min-h-11 min-w-11 px-1 inline-flex items-center justify-center hover:text-foreground transition-colors">{label}</Link>;
 }
-

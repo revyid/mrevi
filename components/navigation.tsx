@@ -198,7 +198,7 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
   }
 
   return (
-    <nav className="flex items-center gap-1.5 p-2 rounded-2xl backdrop-blur-md bg-white/5 max-w-[calc(100vw-1.5rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav className="flex items-center gap-1.5 px-2.5 py-2 rounded-full border border-white/10 bg-[#0c0c0d]/80 backdrop-blur-xl max-w-[calc(100vw-1.5rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div ref={containerRef} className="relative flex items-center gap-1" onMouseLeave={syncToActive}>
         <span
           ref={hlRef}

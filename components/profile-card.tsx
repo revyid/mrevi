@@ -29,29 +29,61 @@ export interface ProfileCardSettings {
 function RotatingText({ roles }: { roles: string[] }) {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<"enter" | "exit">("enter");
+  const [width, setWidth] = useState<number | null>(null);
+  const measureRef = useRef<HTMLSpanElement>(null);
+
+  const EXIT_DURATION = 350;
+  const DISPLAY_DURATION = 2500;
 
   useEffect(() => {
     if (roles.length <= 1) return;
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
-    const timer = setTimeout(() => {
-      if (phase === "enter") {
-        setPhase("exit");
-      } else {
+    if (phase === "enter") {
+      const timer = setTimeout(() => setPhase("exit"), DISPLAY_DURATION);
+      return () => clearTimeout(timer);
+    } else {
+      const timer = setTimeout(() => {
         setIndex((prev) => (prev + 1) % roles.length);
         setPhase("enter");
-      }
-    }, phase === "enter" ? 2800 : 150);
-    return () => clearTimeout(timer);
+      }, EXIT_DURATION);
+      return () => clearTimeout(timer);
+    }
   }, [index, phase, roles.length]);
+
+  useLayoutEffect(() => {
+    if (measureRef.current) setWidth(measureRef.current.offsetWidth);
+  }, [index, phase]);
 
   const currentRole = roles[index] ?? "";
 
   return (
-    <span className="pill-wrapper">
-      <span key={`${index}-${phase}`} className={phase === "exit" ? "pill-text-exit" : "pill-text-enter"}>
-        {currentRole}
+    <span className="inline-flex justify-center overflow-hidden">
+      <span className="pill-label">
+        {/* Hidden measuring span */}
+        <span
+          ref={measureRef}
+          className="pill-wrapper"
+          style={{ position: "absolute", visibility: "hidden", whiteSpace: "nowrap" }}
+        >
+          {currentRole}
+        </span>
+        {/* Visible animated span */}
+        <span
+          className="pill-wrapper"
+          style={width !== null ? { width: `${width}px` } : undefined}
+        >
+          {currentRole.split("").map((char, i) => (
+            <span
+              key={`${index}-${i}-${phase}`}
+              className={phase === "exit" ? "pill-char-exit" : "pill-char"}
+              style={{ animationDelay: `${i * 20}ms` }}
+            >
+              {char === " " ? "\u00A0" : char}
+            </span>
+          ))}
+        </span>
       </span>
     </span>
   );

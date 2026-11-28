@@ -159,11 +159,11 @@ section[id],
   scroll-margin-top: 6rem;
 }
 
-/* Role pill — GPU-only transform/opacity, WCAG AA 5.18:1 contrast, no width reflow */
-@keyframes pillEnter {
+/* Chrome-style pill animations */
+@keyframes charBounceSlideInUp {
   0% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(100%);
   }
   100% {
     opacity: 1;
@@ -171,39 +171,46 @@ section[id],
   }
 }
 
-@keyframes pillExit {
+@keyframes charSlideOutUp {
   0% {
     opacity: 1;
     transform: translateY(0);
   }
   100% {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-100%);
   }
+}
+
+.pill-label {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.4;
+}
+
+.pill-char {
+  display: inline-block;
+  animation: charBounceSlideInUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.pill-char-exit {
+  display: inline-block;
+  animation: charSlideOutUp 0.35s ease-in both;
 }
 
 .pill-wrapper {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 5px 14px;
+  padding: 4px 12px;
   border-radius: 9999px;
-  background: var(--accent-brand-strong);
+  background: var(--accent-brand, #f46c38);
   color: #ffffff;
   font-size: 14px;
   font-weight: 500;
-  line-height: 1.4;
   white-space: nowrap;
-}
-
-.pill-text-enter {
-  display: inline-block;
-  animation: pillEnter 200ms var(--ease-out) both;
-}
-
-.pill-text-exit {
-  display: inline-block;
-  animation: pillExit 140ms var(--ease-out) both;
+  letter-spacing: -0.01em;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @keyframes shimmer {

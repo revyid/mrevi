@@ -686,6 +686,85 @@ section[id],
   animation: helloOverlayIn 520ms var(--hello-out) both;
 }
 
+
+/* ============================================================
+   Frosted Blur Popups & Hello UI Kit Floating-Label Fields
+   ============================================================ */
+[data-slot="dropdown-menu-content"],
+[data-slot="select-content"],
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"],
+[data-slot="sheet-content"] {
+  background-color: color-mix(in oklch, var(--popover, var(--card)) 82%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.hello-field {
+  position: relative;
+  padding-top: 20px;
+  width: 100%;
+}
+
+.hello-field input,
+.hello-field textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  color: var(--foreground);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 8px 0 10px;
+  outline: none;
+  box-shadow: none;
+}
+
+.hello-field textarea {
+  resize: none;
+  min-height: 88px;
+  display: block;
+}
+
+.hello-field label {
+  position: absolute;
+  left: 0;
+  top: 28px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    transform 480ms var(--hello-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    color 380ms var(--hello-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.hello-field input:focus + label,
+.hello-field input:not(:placeholder-shown) + label,
+.hello-field textarea:focus + label,
+.hello-field textarea:not(:placeholder-shown) + label {
+  transform: translateY(-24px) scale(0.8);
+  color: var(--foreground);
+}
+
+.hello-field::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--accent-brand, #f46c38);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 620ms var(--hello-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.hello-field:focus-within::after {
+  transform: scaleX(1);
+}
+
 /* Honor reduced-motion without freezing active loading indicators */
 @media (prefers-reduced-motion: reduce) {
   html {

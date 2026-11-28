@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -25,20 +25,22 @@ const defaultNavLinks = [
   { href: "/blog", label: "Thoughts", tkey: "thoughts", icon: "M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z", is_visible: true },
 ];
 
-// DB navigation_links has no tkey column, so derive the next-intl key from
-// the href for known routes — otherwise the English seed label renders in
-// every locale.
 const HREF_TKEYS: Record<string, string> = {
   "/": "home",
   "/projects": "projects",
   "/journey": "experience",
   "/tools": "tools",
   "/blog": "thoughts",
-  // DB navigation_links point at page sections, not routes
   "#section-projects": "projects",
   "#section-journey": "experience",
+  "#section-experience": "experience",
   "#section-tools": "tools",
   "#section-blog": "thoughts",
+  "/#section-projects": "projects",
+  "/#section-journey": "experience",
+  "/#section-experience": "experience",
+  "/#section-tools": "tools",
+  "/#section-blog": "thoughts",
 };
 
 interface User {
@@ -51,7 +53,6 @@ interface User {
 interface NavLinkItem {
   href: string;
   label: string;
-  /** next-intl key under "nav" for known hrefs; admin-created links fall back to `label`. */
   tkey?: string;
   icon: string;
   is_visible?: boolean;
@@ -62,10 +63,13 @@ function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
 }
 
-// Detect absolute URLs so we render <a target=_blank> instead of <Link>.
-// next-intl's <Link> throws on http(s) hrefs because it tries to prefix the locale.
 function isExternalUrl(href: string): boolean {
   return /^https?:\/\//i.test(href);
+}
+
+function getHashId(href: string): string | null {
+  const idx = href.indexOf("#");
+  return idx >= 0 ? href.slice(idx + 1) : null;
 }
 
 export function Navigation({ user, locale, navLinks }: { user?: User | null; locale: string; navLinks?: NavLinkItem[] }) {
@@ -73,29 +77,100 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
   const router = useRouter();
   const t = useTranslations("nav");
   const { logout } = useAuth();
-  const hlRef = useRef<HTMLSpanElement>(null);
 
-  // Strip locale prefix from pathname for active route matching (e.g., /id/projects -> /projects)
-  const normalizedPath =
-    pathname === `/${locale}`
-      ? "/"
-      : pathname.startsWith(`/${locale}/`)
-        ? pathname.slice(locale.length + 1)
-        : pathname;
-
-  const links = (navLinks && navLinks.length > 0 ? navLinks : defaultNavLinks).filter(
-    (l) => l.is_visible !== false
+  const links = useMemo(
+    () => (navLinks && navLinks.length > 0 ? navLinks : defaultNavLinks).filter((l) => l.is_visible !== false),
+    [navLinks]
   );
 
-  async function handleLogout() {
-    await logout();
-  }
+  // Strip /{locale} prefix for accurate root/route comparison
+  const barePathname = pathname.replace(/^\/(en|id|fr|es|de)(?=\/|$)/, "") || "/";
 
-  function moveHighlight(target: HTMLElement) {
+  const [activeHash, setActiveHash] = useState<string>("");
+  const containerRef = useRef<HTMLDivElement>(null);
+  const hlRef = useRef<HTMLSpanElement>(null);
+
+  // Scroll-spy for section hash links on homepage
+  useEffect(() => {
+    if (barePathname !== "/") {
+      setActiveHash("");
+      return;
+    }
+
+    const hashIds = links.map((l) => getHashId(l.href)).filter((id): id is string => Boolean(id));
+    if (hashIds.length === 0) return;
+
+    const syncFromHash = () => {
+      const h = window.location.hash.replace(/^#/, "");
+      setActiveHash(hashIds.includes(h) ? h : "");
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+
+    const onScrollTop = () => {
+      if (window.scrollY < 140) setActiveHash("");
+    };
+    window.addEventListener("scroll", onScrollTop, { passive: true });
+
+    const els = hashIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (els.length === 0) {
+      return () => {
+        window.removeEventListener("hashchange", syncFromHash);
+        window.removeEventListener("scroll", onScrollTop);
+      };
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (window.scrollY < 140) {
+          setActiveHash("");
+          return;
+        }
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) {
+          setActiveHash(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-22% 0px -58% 0px", threshold: 0 }
+    );
+    els.forEach((el) => io.observe(el));
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener("hashchange", syncFromHash);
+      window.removeEventListener("scroll", onScrollTop);
+    };
+  }, [barePathname, links]);
+
+  const isLinkActive = useCallback(
+    (href: string) => {
+      if (isExternalUrl(href)) return false;
+      const hashId = getHashId(href);
+      if (hashId) {
+        return barePathname === "/" && activeHash === hashId;
+      }
+      if (href === "/") {
+        return barePathname === "/" && !activeHash;
+      }
+      return barePathname === href || barePathname.startsWith(`${href}/`);
+    },
+    [barePathname, activeHash]
+  );
+
+  const placeHighlightOn = useCallback((target: HTMLElement | null) => {
     const hl = hlRef.current;
     if (!hl) return;
+    if (!target) {
+      hl.style.opacity = "0";
+      return;
+    }
     const hidden = hl.style.opacity !== "1";
-    if (hidden) hl.style.transition = "opacity 320ms var(--hello-out)";
+    if (hidden) hl.style.transition = "opacity 280ms cubic-bezier(0.16, 1, 0.3, 1)";
     hl.style.width = `${target.offsetWidth}px`;
     hl.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
     void hl.offsetWidth;
@@ -105,55 +180,49 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
         if (hl) hl.style.transition = "";
       });
     }
-  }
+  }, []);
 
-  function hideHighlight() {
-    if (hlRef.current) hlRef.current.style.opacity = "0";
+  const syncToActive = useCallback(() => {
+    const activeEl = containerRef.current?.querySelector<HTMLElement>('[data-active="true"]') ?? null;
+    placeHighlightOn(activeEl);
+  }, [placeHighlightOn]);
+
+  useEffect(() => {
+    syncToActive();
+    window.addEventListener("resize", syncToActive);
+    return () => window.removeEventListener("resize", syncToActive);
+  }, [syncToActive, barePathname, activeHash, locale]);
+
+  async function handleLogout() {
+    await logout();
   }
 
   return (
-    <nav className="flex items-center gap-1.5 p-2 rounded-2xl border border-white/[0.08] backdrop-blur-md bg-white/5 max-w-[calc(100vw-1.5rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div
-        className="relative flex items-center gap-1"
-        onMouseLeave={hideHighlight}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-            hideHighlight();
-          }
-        }}
-      >
+    <nav className="flex items-center gap-1.5 p-2 rounded-2xl backdrop-blur-md bg-white/5 max-w-[calc(100vw-1.5rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div ref={containerRef} className="relative flex items-center gap-1" onMouseLeave={syncToActive}>
         <span
           ref={hlRef}
           aria-hidden="true"
           style={{
             opacity: 0,
             transition:
-              "transform 480ms var(--hello-out), width 480ms var(--hello-out), opacity 300ms var(--hello-out2)",
+              "transform 480ms cubic-bezier(0.16, 1, 0.3, 1), width 480ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms cubic-bezier(0.16, 1, 0.3, 1)",
           }}
-          className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-white/10"
+          className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-white/12"
         />
         {links.map((link) => {
-          const isActive = !isExternalUrl(link.href) && normalizedPath === link.href;
-          // Known routes are translated; admin-managed links keep their label.
+          const isActive = isLinkActive(link.href);
+          const hashId = getHashId(link.href);
           const tkey = link.tkey || HREF_TKEYS[link.href];
           const label = tkey ? t(tkey) : link.label;
           const linkClass = cn(
             buttonVariants({ variant: "ghost" }),
-            "relative z-10 h-10 sm:h-11 min-w-10 sm:min-w-11 shrink-0 gap-2 rounded-full px-2.5 sm:px-3 hover:bg-transparent dark:hover:bg-transparent",
-            isActive ? "bg-white/10 text-white" : "text-white/65 hover:text-white"
+            "relative z-10 h-10 sm:h-11 min-w-10 sm:min-w-11 shrink-0 gap-2 rounded-full px-2.5 sm:px-3 hover:bg-transparent",
+            isActive ? "text-white" : "text-white/65 hover:text-white"
           );
           const content = (
             <>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="size-4 shrink-0"
-              >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 shrink-0">
                 <path d={link.icon} />
               </svg>
               <span className="hidden xl:inline text-sm whitespace-nowrap">{label}</span>
@@ -166,8 +235,9 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
               target="_blank"
               rel="noopener noreferrer"
               aria-label={label}
-              onMouseEnter={(e) => moveHighlight(e.currentTarget)}
-              onFocus={(e) => moveHighlight(e.currentTarget)}
+              title={label}
+              onMouseEnter={(e) => placeHighlightOn(e.currentTarget)}
+              onFocus={(e) => placeHighlightOn(e.currentTarget)}
               className={linkClass}
             >
               {content}
@@ -177,9 +247,15 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
               key={link.href}
               href={link.href as any}
               aria-current={isActive ? "page" : undefined}
+              data-active={isActive ? "true" : "false"}
               aria-label={label}
-              onMouseEnter={(e) => moveHighlight(e.currentTarget)}
-              onFocus={(e) => moveHighlight(e.currentTarget)}
+              title={label}
+              onClick={() => {
+                if (hashId) setActiveHash(hashId);
+                else if (link.href === "/") setActiveHash("");
+              }}
+              onMouseEnter={(e) => placeHighlightOn(e.currentTarget)}
+              onFocus={(e) => placeHighlightOn(e.currentTarget)}
               className={linkClass}
             >
               {content}
@@ -194,24 +270,14 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
         <>
           <LocaleDropdown />
           <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label={user.name}
-              className="flex items-center gap-2 p-2 rounded-2xl hover:bg-white/5 transition-[background-color,transform] duration-300 ease-[var(--hello-out)] active:scale-[0.97] outline-none"
-            >
+            <DropdownMenuTrigger aria-label={user.name} className="flex items-center gap-2 p-1.5 rounded-full hover:bg-white/5 transition-colors outline-none shrink-0">
               <Avatar className="size-8">
                 <AvatarImage src={user.avatar_url} alt={user.name} />
                 <AvatarFallback className="bg-white/10 text-white text-xs font-medium">
                   {getInitials(user.name)}
                 </AvatarFallback>
               </Avatar>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="size-4 text-white/50"
-              >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4 text-white/50">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </DropdownMenuTrigger>
@@ -255,22 +321,8 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
         </>
       ) : (
         <>
-          <Link
-            href="/login"
-            aria-label={t("login")}
-            className={cn(
-              buttonVariants({ variant: "ghost" }),
-              "h-11 min-w-11 rounded-full px-3 flex items-center gap-2 whitespace-nowrap text-white/75 hover:text-white hover:bg-white/5"
-            )}
-          >
-            <svg
-              aria-hidden="true"
-              className="size-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
+          <Link href="/login" aria-label={t("login")} className={cn(buttonVariants({ variant: "ghost" }), "h-10 sm:h-11 min-w-10 sm:min-w-11 shrink-0 rounded-full px-2.5 sm:px-3 flex items-center gap-2 whitespace-nowrap text-white/75 hover:text-white hover:bg-white/5")}>
+            <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
               <polyline points="10 17 15 12 10 7" />
               <line x1="15" y1="12" x2="3" y2="12" />

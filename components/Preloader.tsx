@@ -15,14 +15,14 @@ const ITEMS = [
   { code: "de", name: "Deutsch", text: "Hallo" },
 ] as const;
 
-const STORAGE_KEY = "revy_hello_preloader_shown";
+const STORAGE_KEY = "revy_hello_preloader_v2_shown";
 
-// Snappy yet silky rhythm matching Hello Preloader.html's blur-dissolve feel
-const START = 140;
-const STEP = 580;
-const GAP = 70;
-const LAST = 680;
-const EXIT = 480;
+// Exact timing & cadence from Hello Preloader.html
+const START = 200;
+const STEP = 1350;
+const GAP = 120;
+const LAST = 1100;
+const EXIT = 600;
 const TOTAL = START + (ITEMS.length - 1) * STEP + LAST + EXIT;
 
 interface ActiveWord {
@@ -64,7 +64,7 @@ export function Preloader({ label = "Loading" }: PreloaderProps) {
       setWords((prev) => prev.map((w) => (w.id === id ? { ...w, state: "out" } : w)));
       later(() => {
         setWords((prev) => prev.filter((w) => w.id !== id));
-      }, EXIT + 120);
+      }, EXIT + 100);
     };
 
     const showWord = (id: number, text: string, name: string) => {
@@ -73,7 +73,7 @@ export function Preloader({ label = "Loading" }: PreloaderProps) {
       later(() => {
         setLangLabel(name);
         setLabelSwap(false);
-      }, 180);
+      }, 350);
     };
 
     ITEMS.forEach((item, i) => {
@@ -84,10 +84,8 @@ export function Preloader({ label = "Loading" }: PreloaderProps) {
       later(() => showWord(i, item.text, item.name), t + (i > 0 ? GAP : 0));
     });
 
-    // Retire final greeting
     later(() => retireWord(ITEMS.length - 1), START + (ITEMS.length - 1) * STEP + LAST);
 
-    // Finish & fade-scale out cleanly
     later(() => {
       setDone(true);
       document.documentElement.style.overflow = prevOverflow;
@@ -96,7 +94,7 @@ export function Preloader({ label = "Loading" }: PreloaderProps) {
       } catch {
         // ignore storage errors
       }
-      later(() => setMounted(false), 1100);
+      later(() => setMounted(false), 1150);
     }, TOTAL);
 
     // Linear progress (constant motion should not ease)

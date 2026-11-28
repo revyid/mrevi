@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { Link } from "@/i18n/navigation";
@@ -80,16 +82,36 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
     await logout();
   }
 
-  function NavIcon({ icon, className }: { icon: string; className?: string }) {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className || "size-4"}>
-        <path d={icon} />
-      </svg>
-    );
+  const hlRef = useRef<HTMLSpanElement>(null);
+
+  function moveHighlight(target: HTMLElement) {
+    const hl = hlRef.current;
+    if (!hl) return;
+    const hidden = hl.style.opacity !== "1";
+    if (hidden) hl.style.transition = "opacity 320ms cubic-bezier(0.16, 1, 0.3, 1)";
+    hl.style.width = `${target.offsetWidth}px`;
+    hl.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
+    void hl.offsetWidth;
+    hl.style.opacity = "1";
+    if (hidden) requestAnimationFrame(() => { if (hl) hl.style.transition = ""; });
+  }
+
+  function hideHighlight() {
+    if (hlRef.current) hlRef.current.style.opacity = "0";
   }
 
   return (
     <nav className="flex items-center gap-1.5 p-2 rounded-2xl backdrop-blur-md bg-white/5 max-w-[calc(100vw-1.5rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="relative flex items-center gap-1" onMouseLeave={hideHighlight}>
+        <span
+          ref={hlRef}
+          aria-hidden="true"
+          style={{
+            opacity: 0,
+            transition: "transform 480ms cubic-bezier(0.16, 1, 0.3, 1), width 480ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms cubic-bezier(0.16, 1, 0.3, 1)",
+          }}
+          className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-white/10"
+        />
         {links.map((link) => {
           const isActive = !isExternalUrl(link.href) && pathname === link.href;
           // Known routes are translated; admin-managed links keep their label.
@@ -109,11 +131,13 @@ export function Navigation({ user, locale, navLinks }: { user?: User | null; loc
             </>
           );
           return isExternalUrl(link.href) ? (
-            <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={label} className={linkClass}>{content}</a>
+            <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={label} onMouseEnter={(e) => moveHighlight(e.currentTarget)} onFocus={(e) => moveHighlight(e.currentTarget)} className={cn("relative z-10", linkClass)}>{content}</a>
           ) : (
-            <Link key={link.href} href={link.href as any} aria-current={isActive ? "page" : undefined} aria-label={label} className={linkClass}>{content}</Link>
+            <Link key={link.href} href={link.href as any} aria-current={isActive ? "page" : undefined} aria-label={label} onMouseEnter={(e) => moveHighlight(e.currentTarget)} onFocus={(e) => moveHighlight(e.currentTarget)} className={cn("relative z-10", linkClass)}>{content}</Link>
           );
         })}
+
+        </div>
 
         <div className="h-5 w-px shrink-0 bg-white/10 mx-0.5 sm:mx-1" />
 

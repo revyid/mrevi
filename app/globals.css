@@ -338,8 +338,10 @@ section[id],
 }
 
 
+
 /* ============================================================
-   Hello Motion Language: Soft Blur-Dissolve Preloader & UI Ease
+   Hello Motion Language (Exact Preloader Timing + Lightweight UI Kit)
+   GPU-composited opacity/transform; blur scoped only to small overlays
    ============================================================ */
 :root {
   --hello-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -382,9 +384,9 @@ section[id],
   justify-content: center;
   padding: 0.15em 0.1em;
   font-weight: 500;
-  font-size: clamp(56px, 14vw, 172px);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-size: clamp(64px, 16vw, 192px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   white-space: nowrap;
   opacity: 0;
   transform: translateZ(0);
@@ -399,21 +401,21 @@ section[id],
 }
 
 .hello-word.in {
-  animation: helloWIn 0.75s var(--hello-out) both;
+  animation: helloWIn 0.8s var(--hello-out) both;
 }
 
 .hello-word.in .ch {
-  animation: helloCIn 0.85s var(--hello-out) both;
-  animation-delay: calc(var(--i) * 36ms);
+  animation: helloCIn 0.9s var(--hello-out) both;
+  animation-delay: calc(var(--i) * 40ms);
 }
 
 .hello-word.out {
-  animation: helloWOut 0.45s var(--hello-out2) both;
+  animation: helloWOut 0.5s var(--hello-out2) both;
 }
 
 .hello-word.out .ch {
-  animation: helloCOut 0.48s var(--hello-out2) both;
-  animation-delay: calc(var(--i) * 16ms);
+  animation: helloCOut 0.55s var(--hello-out2) both;
+  animation-delay: calc(var(--i) * 18ms);
 }
 
 @keyframes helloWIn {
@@ -466,7 +468,7 @@ section[id],
 
 .hello-label {
   display: inline-block;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.35s ease;
 }
 
 .hello-label.swap {
@@ -493,10 +495,92 @@ section[id],
   height: 100%;
   width: 100%;
   background: var(--foreground);
-  opacity: 0.85;
+  opacity: 0.8;
   transform: scaleX(0);
   transform-origin: left;
   will-change: transform;
+}
+
+/* --- Lightweight Hello UI Kit component transitions --- */
+[data-slot="button"] {
+  transition-property: color, background-color, border-color, transform, opacity;
+  transition-duration: 360ms;
+  transition-timing-function: var(--hello-out);
+}
+
+[data-slot="input"],
+[data-slot="textarea"] {
+  transition-property: border-color, box-shadow, background-color;
+  transition-duration: 320ms;
+  transition-timing-function: var(--hello-out);
+}
+
+[data-slot="switch"],
+[data-slot="switch-thumb"] {
+  transition-duration: 400ms;
+  transition-timing-function: var(--hello-out);
+}
+
+@keyframes helloOverlayIn {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes helloOverlayOut {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+}
+
+@keyframes helloMenuIn {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+[data-slot="dialog-content"][data-open],
+[data-slot="alert-dialog-content"][data-open] {
+  animation: helloOverlayIn 480ms var(--hello-out) both;
+}
+
+[data-slot="dialog-content"][data-closed],
+[data-slot="alert-dialog-content"][data-closed] {
+  animation: helloOverlayOut 320ms var(--hello-out2) both;
+}
+
+[data-slot="dropdown-menu-content"][data-open] {
+  animation: helloMenuIn 380ms var(--hello-out) both;
+}
+
+[data-slot="sheet-content"] {
+  transition-timing-function: var(--hello-out) !important;
+  transition-duration: 520ms !important;
+}
+
+[data-sonner-toast] {
+  animation: helloOverlayIn 520ms var(--hello-out) both;
 }
 
 /* Honor reduced-motion without freezing active loading indicators */

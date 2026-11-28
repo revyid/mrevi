@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, Poppins } from "next/font/google";
+import { Inter_Tight, Instrument_Serif } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { Navigation } from "@/components/navigation";
-import { AppShell } from "@/components/AppShell";
+import { SiteHeader } from "@/components/shell/site-header";
+import { SiteFooter } from "@/components/shell/site-footer";
+import { HashScroller } from "@/components/shell/hash-scroller";
 import { ViewportLogger } from "@/components/viewport-logger";
 import { Providers } from "@/components/providers";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -14,21 +15,23 @@ import { TrafficBeacon } from "@/components/TrafficBeacon";
 import { ConsentBanner } from "@/components/consent-banner";
 import { getSession } from "@/lib/auth";
 import { getSettings, getNavigationLinks, getTheme } from "@/app/actions/content";
-import type { ProfileCardSettings } from "@/components/profile-card";
 import "../globals.css";
 
 // The shared layout reads cookies and Supabase on every request; prerendering it without env fails.
 export const dynamic = "force-dynamic";
 
-const sans = Inter({
-  variable: "--font-inter",
+const sans = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin"],
+  weight: ["300", "400", "500"],
   display: "swap",
 });
-const serif = Poppins({
-  variable: "--font-poppins",
+
+const serif = Instrument_Serif({
+  variable: "--font-instrument-serif",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -87,35 +90,33 @@ export async function LocaleLayout({
 }) {
   const { locale } = await params;
 
-  // Validate — notFound if not a supported locale
   if (!(routing.locales as readonly string[]).includes(locale)) {
     notFound();
   }
 
-  // Must be called before any other next-intl server function
   setRequestLocale(locale);
 
-  const [messages, user, rawSettings, navLinks, savedTheme] = await Promise.all([
+  const [messages, user, rawSettings, navLinks, savedTheme, tLegal] = await Promise.all([
     getMessages(),
     getSession(),
     getSettings(locale),
     getNavigationLinks(locale),
     getTheme(),
+    getTranslations("legal"),
   ]);
 
-  const profileSettings: ProfileCardSettings = {
-    profile_name:     rawSettings.profile_name,
-    profile_title:    rawSettings.profile_title,
-    profile_bio:      rawSettings.profile_bio,
-    profile_avatar:   rawSettings.profile_avatar,
-    profile_roles:    rawSettings.profile_roles,
-    social_facebook:  rawSettings.social_facebook,
-    social_twitter:   rawSettings.social_twitter,
-    social_instagram: rawSettings.social_instagram,
-    social_email:     rawSettings.social_email,
-    social_github:    rawSettings.social_github,
-    social_linkedin:  rawSettings.social_linkedin,
-  };
+  const shellUser = user
+    ? { id: user.id, name: user.name, role: user.role, avatar_url: user.avatar_url }
+    : null;
+
+  const tagline =
+    rawSettings.profile_bio ||
+    "Self-taught developer and student at SMAN 1 Bungo, Indonesia.";
+
+  const legalLinks = [
+    { href: "/privacy", label: tLegal("privacyLabel") },
+    { href: "/terms", label: tLegal("termsLabel") },
+  ];
 
   return (
     <html
@@ -135,19 +136,16 @@ export async function LocaleLayout({
             <TrafficBeacon site="porto" />
             <ViewportLogger />
             <ConsentBanner />
-            <SkipLink locale={locale} />
-            <div className="fixed top-0 left-0 right-0 z-50 flex justify-center p-5 pointer-events-none">
-              <div className="pointer-events-auto">
-                <Navigation
-                  user={user ? { id: user.id, name: user.name, role: user.role, avatar_url: user.avatar_url } : null}
-                  locale={locale}
-                  navLinks={navLinks}
-                />
-              </div>
-            </div>
-            <AppShell profileSettings={profileSettings} locale={locale}>
+            <SkipLink />
+            <SiteHeader brand="revy" links={navLinks} initialUser={shellUser} />
+            <HashScroller />
+            <main
+              id="content"
+              className="mx-auto w-full max-w-[980px] px-[clamp(24px,5vw,56px)] pt-28 pb-12"
+            >
               {children}
-            </AppShell>
+            </main>
+            <SiteFooter brand="revy" tagline={tagline} legalLinks={legalLinks} />
           </Providers>
         </NextIntlClientProvider>
       </body>
@@ -155,8 +153,7 @@ export async function LocaleLayout({
   );
 }
 
-// First focusable element on the page: jumps to the main landmark (#content in AppShell).
-async function SkipLink({ locale }: { locale: string }) {
+async function SkipLink() {
   const t = await getTranslations("skip");
   return (
     <a href="#content" className="skip-link">

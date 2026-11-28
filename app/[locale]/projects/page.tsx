@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { ProjectsCollection, type ProjectItem } from "@/components/collection-list";
 import { getProjects } from "@/app/actions/content";
 
 const BASE_URL = "https://www.revy.my.id";
@@ -13,65 +14,45 @@ export const metadata: Metadata = {
     url: `${BASE_URL}/en/projects`,
     title: "Projects — M. Revi Ramadhan",
     description: "Web apps and design work by M. Revi Ramadhan.",
-    images: [
-      { url: `${BASE_URL}/og`, width: 1200, height: 630, alt: "Projects — M. Revi Ramadhan" },
-    ],
+    images: [{ url: `${BASE_URL}/og`, width: 1200, height: 630, alt: "Projects — M. Revi Ramadhan" }],
   },
-  twitter: { card: "summary_large_image", title: "Projects — M. Revi Ramadhan", description: "Selected projects by M. Revi Ramadhan.", images: [`${BASE_URL}/og`] },
+  twitter: {
+    card: "summary_large_image",
+    title: "Projects — M. Revi Ramadhan",
+    description: "Selected projects by M. Revi Ramadhan.",
+    images: [`${BASE_URL}/og`],
+  },
   alternates: { canonical: `${BASE_URL}/en/projects` },
 };
 
 export default async function ProjectsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const t = await getTranslations("projects");
-  const projects = await getProjects(locale);
+  const tCommon = await getTranslations("common");
+  const raw = await getProjects(locale);
+
+  const items: ProjectItem[] = raw.map((p: Record<string, unknown>) => ({
+    id: String(p.id ?? ""),
+    title: String(p.title ?? ""),
+    subtitle: p.subtitle ? String(p.subtitle) : undefined,
+    href: p.href ? String(p.href) : undefined,
+    image: p.image ? String(p.image) : undefined,
+    category: p.category ? String(p.category) : undefined,
+  }));
 
   return (
-    <div className="space-y-16 lg:space-y-24 w-full">
+    <div className="space-y-12">
       <ScrollReveal>
-        <section id="section-projects-intro" className="section-projects-intro pt-8 pb-4">
-          <h1 className="serif text-5xl sm:text-6xl md:text-7xl lg:text-[84px] leading-[0.98] text-center lg:text-left">
-            <span className="block">{t("title")}</span>
-            <em className="block">{t("titleSub")}</em>
+        <section id="section-projects-intro" className="pt-4">
+          <p className="cap mb-3">Selected work</p>
+          <h1 className="serif text-[clamp(48px,9vw,96px)] leading-[0.96] text-foreground">
+            Projects<em>.</em>
           </h1>
         </section>
       </ScrollReveal>
 
       <ScrollReveal>
-        <section id="section-projects-list" className="section-projects-list divide-y divide-border">
-          {projects.map((p: Record<string, unknown>) => (
-            <a
-              key={p.id as string}
-              href={p.href as string}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center gap-4 sm:gap-6 py-5 first:pt-0 last:pb-0 rounded-lg px-2.5 -mx-2.5 [@media(hover:hover)]:hover:bg-muted [@media(hover:hover)]:hover:pl-5 transition-[background-color,padding-left] duration-[400ms] ease-hello"
-            >
-              <div className="shrink-0 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-[opacity,transform] duration-[400ms] ease-hello">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="transform -rotate-45 text-foreground">
-                  <path d="M15 5l-1.41 1.41L18.17 11H2v2h16.17l-4.59 4.59L15 19l7-7-7-7z" />
-                </svg>
-              </div>
-              <div className="shrink-0 w-[90px] h-[65px] sm:w-[130px] sm:h-[90px] rounded-xl overflow-hidden bg-muted border border-border">
-                {(p.image as string) && (
-                  <img
-                    src={p.image as string}
-                    alt={p.title as string}
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-[400ms] ease-hello"
-                    loading="lazy"
-                  />
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-sans font-medium text-[18px] sm:text-[22px] text-foreground truncate">
-                  {p.title as string}
-                </h3>
-                <p className="text-muted-foreground text-[14px] sm:text-[15px] mt-0.5 line-clamp-2">
-                  {p.subtitle as string}
-                </p>
-              </div>
-            </a>
-          ))}
+        <section id="section-projects-list">
+          <ProjectsCollection items={items} searchPlaceholder={`${tCommon("search")}...`} />
         </section>
       </ScrollReveal>
     </div>

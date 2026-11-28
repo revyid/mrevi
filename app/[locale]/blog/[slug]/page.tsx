@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { getBlogPost } from "@/app/actions/content";
+import { getBlogPost, getBlogPosts } from "@/app/actions/content";
 import sanitizeHtml from "sanitize-html";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { Breadcrumb, BreadcrumbCurrent, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { ListRow } from "@/components/ui/list-row";
+import { CopyLinkButton } from "@/components/copy-link-button";
 
 const BASE_URL = "https://www.revy.my.id";
 
 // blog_posts.content is written via service-role (mrevi admin app, admin
 // backoffice, seed scripts), so it is untrusted at render time: drop
 // interactive/form elements and all attributes except a safe allowlist.
-// sanitize-html never allows on* event handlers unless explicitly listed.
 const allowedTags = sanitizeHtml.defaults.allowedTags.filter(
   (t) => !["form", "input", "button", "textarea", "select", "option", "style", "template"].includes(t)
 );
@@ -30,8 +31,13 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
 };
 
 interface BlogPost {
-  id: string; title: string; excerpt: string;
-  content: string; slug: string; date: string; read_time: string;
+  id: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  slug: string;
+  date: string;
+  read_time: string;
 }
 
 export async function generateMetadata({
@@ -82,48 +88,108 @@ export default async function BlogPostPage({
 }) {
   const { slug, locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("blog");
-  const post = (await getBlogPost(slug, locale)) as BlogPost | null;
+  const [t, tNav, post, allPosts] = await Promise.all([
+    getTranslations("blog"),
+    getTranslations("nav"),
+    getBlogPost(slug, locale) as Promise<BlogPost | null>,
+    getBlogPosts(locale) as Promise<BlogPost[]>,
+  ]);
+
   if (!post) notFound();
 
+  const currentIdx = allPosts.findIndex((p) => p.slug === slug);
+  const prevPost = currentIdx > 0 ? allPosts[currentIdx - 1] : null;
+  const nextPost = currentIdx >= 0 && currentIdx < allPosts.length - 1 ? allPosts[currentIdx + 1] : null;
+
   return (
-    <article className="max-w-3xl mx-auto py-8 space-y-8 px-4 sm:px-6 min-w-0 overflow-x-hidden">
-      <Link href="/blog" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-        <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M19 12H5 M12 19l-7-7 7-7" />
-        </svg>
-        {t("backToBlog")}
-      </Link>
+    <article className="min-w-0 space-y-10 pt-4">
+      <Breadcrumb>
+        <Link href="/" className="transition-colors duration-[300ms] ease-hello hover:text-foreground">
+          {tNav("home")}
+        </Link>
+        <BreadcrumbSeparator />
+        <Link href="/blog" className="transition-colors duration-[300ms] ease-hello hover:text-foreground">
+          {tNav("thoughts")}
+        </Link>
+        <BreadcrumbSeparator />
+        <BreadcrumbCurrent className="truncate max-w-[260px] sm:max-w-[420px]">
+          {post.title}
+        </BreadcrumbCurrent>
+      </Breadcrumb>
 
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <Badge variant="secondary">{post.date}</Badge>
-          <span className="text-sm text-muted-foreground">{post.read_time}</span>
+      <header className="space-y-5 border-b border-border pb-10">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            {post.date ? <Badge className="tabular-nums">{post.date}</Badge> : null}
+            {post.read_time ? <span className="cap">{post.read_time}</span> : null}
+          </div>
+          <CopyLinkButton
+            label={locale === "id" ? "Salin tautan" : "Copy link"}
+            copiedLabel={locale === "id" ? "Tautan disalin" : "Link copied"}
+          />
         </div>
-        <h1 className="serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] break-words">{post.title}</h1>
-        <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">{post.excerpt}</p>
-      </div>
 
-      <Separator />
+        <h1 className="serif text-[clamp(36px,7vw,68px)] leading-[1.04] text-foreground break-words">
+          {post.title}
+        </h1>
 
-      <div className="prose prose-invert max-w-none prose-sm sm:prose-base [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_code]:break-words [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_img]:max-w-full [&_img]:h-auto">
+        {post.excerpt ? (
+          <p className="max-w-[56ch] text-base leading-relaxed text-muted-foreground">
+            {post.excerpt}
+          </p>
+        ) : null}
+      </header>
+
+      <div className="max-w-[62ch] text-[16px] sm:text-[17px] leading-[1.7] text-foreground space-y-5 [&_h2]:serif [&_h2]:text-3xl [&_h2]:leading-[1.12] [&_h2]:mt-10 [&_h2]:mb-3 [&_h3]:font-sans [&_h3]:text-xl [&_h3]:font-medium [&_h3]:mt-8 [&_h3]:mb-2 [&_p]:text-muted-foreground [&_a]:tlink [&_a]:text-foreground [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5 [&_li]:text-muted-foreground [&_blockquote]:border-l [&_blockquote]:border-input [&_blockquote]:pl-5 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_pre]:rounded-2xl [&_pre]:border [&_pre]:border-border [&_pre]:bg-card [&_pre]:p-4 [&_pre]:text-sm [&_pre]:overflow-x-auto [&_code]:font-mono [&_code]:text-[0.9em] [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_img]:max-w-full [&_img]:rounded-2xl [&_img]:border [&_img]:border-border">
         {post.content ? (
           <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content, SANITIZE_OPTIONS) }} />
         ) : (
-          <p className="text-muted-foreground text-lg leading-relaxed">{post.excerpt}</p>
+          <p>{post.excerpt}</p>
         )}
       </div>
 
-      <Separator />
+      <nav aria-label="Post navigation" className="border-t border-border pt-8 space-y-6">
+        {(prevPost || nextPost) ? (
+          <div className="border-t border-border">
+            {prevPost ? (
+              <Link href={`/blog/${prevPost.slug}` as never} className="block outline-none">
+                <ListRow>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <ArrowLeft className="size-4 shrink-0 text-subtle transition-transform duration-[400ms] ease-hello group-hover/row:-translate-x-1 group-hover/row:text-foreground" />
+                    <div className="min-w-0">
+                      <p className="cap">{locale === "id" ? "Sebelumnya" : "Previous"}</p>
+                      <p className="truncate font-sans text-base font-medium text-foreground">
+                        {prevPost.title}
+                      </p>
+                    </div>
+                  </div>
+                </ListRow>
+              </Link>
+            ) : null}
 
-      <div className="flex justify-center">
-        <Link href="/blog" className={buttonVariants({ variant: "outline" })}>
-          <svg className="size-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M19 12H5 M12 19l-7-7 7-7" />
-          </svg>
-          {t("backToAllPosts")}
-        </Link>
-      </div>
+            {nextPost ? (
+              <Link href={`/blog/${nextPost.slug}` as never} className="block outline-none">
+                <ListRow>
+                  <div className="min-w-0 flex-1">
+                    <p className="cap">{locale === "id" ? "Berikutnya" : "Next"}</p>
+                    <p className="truncate font-sans text-base font-medium text-foreground">
+                      {nextPost.title}
+                    </p>
+                  </div>
+                  <ArrowRight className="size-4 shrink-0 text-subtle transition-transform duration-[400ms] ease-hello group-hover/row:translate-x-1 group-hover/row:text-foreground" />
+                </ListRow>
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div>
+          <Link href="/blog" className="tlink inline-flex items-center gap-2 text-sm text-foreground">
+            <ArrowLeft className="size-3.5" />
+            {t("backToAllPosts")}
+          </Link>
+        </div>
+      </nav>
     </article>
   );
 }

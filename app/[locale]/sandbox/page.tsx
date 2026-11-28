@@ -1,9 +1,20 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { Play, Square, Loader2, RotateCcw, Copy, Check } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Play, RotateCcw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Chip } from '@/components/ui/chip';
+import { Segmented } from '@/components/ui/segmented';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { getOrCreateApiKeyAction } from '@/app/actions/auth';
+import { cn } from '@/lib/utils';
 
 type LogFn = (line: string) => void;
 
@@ -28,14 +39,12 @@ function makeSandboxedFetch(log: LogFn, apiBase: string, apiKey: string) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      // Ensure the URL points to our API or is absolute
       let targetUrl = url;
       if (url.startsWith('/api/') || url.startsWith('api/')) {
         const cleanPath = url.startsWith('/') ? url : `/${url}`;
         targetUrl = `${apiBase}${cleanPath}`;
       }
 
-      // Add x-api-key header if not present
       const headers = new Headers(opts?.headers || {});
       if (!headers.has('x-api-key') && apiKey) {
         headers.set('x-api-key', apiKey);
@@ -72,14 +81,18 @@ async function runJS(code: string, log: LogFn, apiBase: string, apiKey: string):
   await withTimeout(Promise.resolve(fn(makeSandboxedFetch(log, apiBase, apiKey), makeCon(log))), 20000, 'Script');
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 let pyodideInst: any = null;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 let pyodidePromise: Promise<any> | null = null;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function getPyodide(): Promise<any> {
   if (pyodideInst) return pyodideInst;
   if (pyodidePromise) return pyodidePromise;
   pyodidePromise = (async () => {
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if (!(window as any).loadPyodide) {
         const s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js';
@@ -89,6 +102,7 @@ async function getPyodide(): Promise<any> {
           s.onerror = () => rej(new Error('Could not load Python runtime'));
         });
       }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const py = await (window as any).loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.25.0/full/' });
       await py.loadPackage('micropip');
       await py.runPythonAsync(`import micropip
@@ -115,9 +129,12 @@ async function runPython(code: string, log: LogFn): Promise<void> {
   await withTimeout(py.runPythonAsync(code), 25000, 'Python script');
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 let tsCompiler: any = null;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function getTsCompiler(): Promise<any> {
   if (tsCompiler) return tsCompiler;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   if (!(window as any).ts) {
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/typescript@5.4.5/lib/typescript.min.js';
@@ -127,6 +144,7 @@ async function getTsCompiler(): Promise<any> {
       s.onerror = () => rej(new Error('Failed to load TypeScript compiler'));
     });
   }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   tsCompiler = (window as any).ts;
   return tsCompiler;
 }
@@ -143,14 +161,12 @@ async function runCurl(code: string, log: LogFn, apiBase: string, apiKey: string
   try {
     const { parseCurlCommand } = await import('@/lib/curl-parser');
     const options = parseCurlCommand(code);
-    
-    // Rewrite relative API paths to the new API project
+
     if (options.url.startsWith('/api/') || options.url.startsWith('api/')) {
       const cleanPath = options.url.startsWith('/') ? options.url : `/${options.url}`;
       options.url = `${apiBase}${cleanPath}`;
     }
-    
-    // Attach API key header if missing
+
     if (!options.headers['x-api-key'] && apiKey) {
       options.headers['x-api-key'] = apiKey;
     }
@@ -178,8 +194,8 @@ async function runCurl(code: string, log: LogFn, apiBase: string, apiKey: string
     } else {
       log(String(data.body));
     }
-  } catch (e: any) {
-    log(`Error: ${e.message}`);
+  } catch (e: unknown) {
+    log(`Error: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -190,7 +206,7 @@ async function runGlot(lang: 'go' | 'rust' | 'php', code: string, log: LogFn, ap
   try {
     const res = await fetch(`${apiBase}/api/playground`, {
       method: 'POST',
-      headers: { 
+      headers: {
         'Content-Type': 'application/json',
         'x-api-key': apiKey
       },
@@ -265,13 +281,13 @@ echo "Sandbox: glot.io (no outbound network)\\n";`;
 
   const url = `${apiBase}/${p}`;
   switch (lang) {
-    case 'JavaScript': 
+    case 'JavaScript':
       return `const API_KEY = '${k}';\nconst URL = '${url}';\n\nasync function getData() {\n  const res = await fetch(URL, {\n    headers: { 'x-api-key': API_KEY }\n  });\n  if (!res.ok) throw new Error(\`HTTP \${res.status}\`);\n  return res.json();\n}\n\nconst data = await getData();\nconsole.log(data);`;
-    case 'Python': 
+    case 'Python':
       return `import requests\n\nAPI_KEY = "${k}"\nURL = "${url}"\n\nres = requests.get(\n    URL,\n    headers={"x-api-key": API_KEY},\n    timeout=10,\n)\nres.raise_for_status()\nprint(res.status_code)\nprint(res.json())`;
-    case 'TypeScript': 
+    case 'TypeScript':
       return `interface ApiResponse {\n  status: string;\n  data: any;\n}\n\nconst API_KEY: string = '${k}';\nconst URL: string = '${url}';\n\nasync function getData(): Promise<ApiResponse> {\n  const res = await fetch(URL, {\n    headers: { 'x-api-key': API_KEY }\n  });\n  if (!res.ok) throw new Error(\`HTTP \${res.status}\`);\n  return res.json() as Promise<ApiResponse>;\n}\n\nconst data: ApiResponse = await getData();\nconsole.log(data);`;
-    case 'cURL': 
+    case 'cURL':
       return `curl -s -H "x-api-key: ${k}" \\\n  "${url}"`;
     default:
       return '';
@@ -286,6 +302,7 @@ export default function SandboxPage() {
   const [code, setCode] = useState('');
   const [lines, setLines] = useState<string[]>([]);
   const [running, setRunning] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<'editor' | 'output'>('editor');
   const codeStore = useRef<Record<string, string>>({});
 
   useEffect(() => {
@@ -293,7 +310,6 @@ export default function SandboxPage() {
       const url = process.env.NEXT_PUBLIC_API_URL || 'https://api.revy.my.id';
       setApiBase(url);
 
-      // Try fetching API key from server action
       getOrCreateApiKeyAction().then(res => {
         if (res.success && res.id) {
           const stored = localStorage.getItem(`mrevi_api_key_${res.id}`);
@@ -305,14 +321,14 @@ export default function SandboxPage() {
     }
   }, []);
 
-  // Initialize code per tab key — only if user hasn't edited it
   useEffect(() => {
     const key = `${lang}::${example.id}`;
     if (codeStore.current[key]) {
       setCode(codeStore.current[key]);
     } else {
-      setCode(sdkCode(lang, example.path, apiBase, apiKey));
-      codeStore.current[key] = sdkCode(lang, example.path, apiBase, apiKey);
+      const template = sdkCode(lang, example.path, apiBase, apiKey);
+      setCode(template);
+      codeStore.current[key] = template;
     }
   }, [lang, example, apiBase, apiKey]);
 
@@ -322,9 +338,14 @@ export default function SandboxPage() {
     codeStore.current[key] = val;
   };
 
+  const addLine = (line: string) => {
+    setLines(prev => [...prev, line]);
+  };
+
   const run = async () => {
     setRunning(true);
     setLines([]);
+    setMobilePanel('output');
     try {
       if (lang === 'JavaScript') await runJS(code, addLine, apiBase, apiKey);
       else if (lang === 'Python') await runPython(code, addLine);
@@ -339,10 +360,6 @@ export default function SandboxPage() {
     setRunning(false);
   };
 
-  const addLine = (line: string) => {
-    setLines(prev => [...prev, line]);
-  };
-
   const reset = () => {
     const template = sdkCode(lang, example.path, apiBase, apiKey);
     setCode(template);
@@ -351,133 +368,183 @@ export default function SandboxPage() {
   };
 
   return (
-    <div className="space-y-12 w-full py-8">
-      <div>
-        <h1 className="serif text-5xl sm:text-6xl md:text-7xl lg:text-[84px] leading-[0.98]">
-          <span className="block">API</span>
-          <span className="block text-muted-foreground/20">SANDBOX</span>
+    <div className="space-y-10 pt-4">
+      <header className="space-y-4">
+        <p className="cap">{LANG_INFO[lang]}</p>
+        <h1 className="serif text-[clamp(48px,9vw,96px)] leading-[0.96] text-foreground">
+          API Sandbox<em>.</em>
         </h1>
-        <p className="text-muted-foreground text-lg mt-4 max-w-2xl">
-          {LANG_INFO[lang]} Test the GitHub API proxy using your key or the default public key.
-        </p>
+      </header>
+
+      {/* Connection fields */}
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <Field id="sandbox-api-key" label="API Key">
+          <input
+            id="sandbox-api-key"
+            type="text"
+            placeholder=" "
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            className="font-mono text-sm"
+          />
+        </Field>
+        <Field id="sandbox-api-base" label="API Base URL">
+          <input
+            id="sandbox-api-base"
+            type="url"
+            placeholder=" "
+            value={apiBase}
+            onChange={(e) => setApiBase(e.target.value)}
+            className="font-mono text-sm"
+          />
+        </Field>
       </div>
 
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row gap-2 max-w-xl">
-          <div className="flex-1">
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">API Key</label>
-            <input 
-              type="text" 
-              value={apiKey} 
-              onChange={e => setApiKey(e.target.value)} 
-              placeholder="Enter your API key"
-              className="w-full bg-white/[0.03] border border-white/10 rounded-lg p-2.5 font-mono text-sm outline-none focus:border-primary/50 text-foreground"
-            />
+      {/* Toolbar */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="w-[180px]">
+              <Select
+                value={lang}
+                onValueChange={(v) => {
+                  if (v) setLang(v as Lang);
+                }}
+              >
+                <SelectTrigger aria-label="Language">
+                  <SelectValue>{lang}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {LANGS.map((l) => (
+                    <SelectItem key={l} value={l}>
+                      {l}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="lg:hidden">
+              <Segmented
+                aria-label="Sandbox view"
+                value={mobilePanel}
+                onValueChange={setMobilePanel}
+                options={[
+                  { value: 'editor', label: 'Editor' },
+                  { value: 'output', label: 'Output' },
+                ]}
+              />
+            </div>
           </div>
-          <div className="w-full sm:w-64">
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">API Base URL</label>
-            <input 
-              type="text" 
-              value={apiBase} 
-              onChange={e => setApiBase(e.target.value)} 
-              placeholder="https://api.revy.my.id"
-              className="w-full bg-white/[0.03] border border-white/10 rounded-lg p-2.5 font-mono text-sm outline-none focus:border-primary/50 text-foreground"
-            />
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setLines([])}
+              disabled={running || lines.length === 0}
+            >
+              <Trash2 className="size-3.5" />
+              Clear
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={reset}
+              disabled={running}
+            >
+              <RotateCcw className="size-3.5" />
+              Reset
+            </Button>
+            <Button type="button" size="sm" onClick={run} loading={running}>
+              <Play className="size-3.5" />
+              Run
+            </Button>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <div className="flex flex-wrap gap-1 bg-white/[0.03] border border-white/10 rounded-lg p-1">
-            {LANGS.map(l => (
-              <button 
-                key={l} 
-                onClick={() => setLang(l)} 
-                disabled={running}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${lang === l ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-1 bg-white/[0.03] border border-white/10 rounded-lg p-1">
-            {EXAMPLES.map(ex => (
-              <button 
-                key={ex.id} 
-                onClick={() => setExample(ex)} 
-                disabled={running}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${example.id === ex.id ? 'bg-white/[0.05] text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                {ex.label}
-              </button>
-            ))}
-          </div>
+        {/* Example presets */}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Examples">
+          {EXAMPLES.map((ex) => (
+            <Chip
+              key={ex.id}
+              pressed={example.id === ex.id}
+              disabled={running}
+              onClick={() => setExample(ex)}
+            >
+              {ex.label}
+            </Chip>
+          ))}
         </div>
       </div>
 
-      <div className="relative h-[550px] rounded-xl border border-white/10 overflow-hidden flex flex-col md:flex-row bg-black">
-        {/* Editor */}
-        <div className="flex-1 min-h-[250px] flex flex-col border-b md:border-b-0 md:border-r border-white/10">
-          <div className="flex items-center justify-between px-4 py-2.5 bg-white/[0.02] border-b border-white/10 shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                <div className="w-3 h-3 rounded-full bg-green-500/80" />
-              </div>
-              <span className="text-xs text-muted-foreground/50 font-mono ml-2">{lang.toLowerCase()}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={reset} disabled={running} className="h-8 px-2.5">
-                <RotateCcw className="w-3.5 h-3.5" />
-              </Button>
-              <Button size="sm" onClick={run} disabled={running} className="h-8 px-4 font-semibold">
-                {running ? <Square className="w-3.5 h-3.5 mr-2" /> : <Play className="w-3.5 h-3.5 mr-2" />}
-                {running ? 'Running' : 'Run'}
-              </Button>
-            </div>
+      {/* 2-panel desktop / Segmented mobile */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Editor panel */}
+        <div
+          className={cn(
+            'flex h-[520px] flex-col overflow-hidden rounded-2xl border border-border bg-card',
+            mobilePanel !== 'editor' && 'hidden lg:flex'
+          )}
+        >
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <span className="cap">Editor · {lang}</span>
+            <span className="font-mono text-xs text-subtle">{example.label}</span>
           </div>
-          <textarea 
-            value={code} 
-            onChange={e => handleCodeChange(e.target.value)} 
-            spellCheck={false} 
+          <textarea
+            aria-label="Code editor"
+            value={code}
+            onChange={(e) => handleCodeChange(e.target.value)}
+            spellCheck={false}
             disabled={running}
-            className="flex-1 w-full p-4 bg-transparent text-white font-mono text-sm leading-relaxed resize-none outline-none disabled:opacity-60" 
+            className="flex-1 w-full resize-none bg-transparent p-4 font-mono text-[13px] leading-relaxed text-foreground outline-none disabled:opacity-50"
           />
         </div>
 
-        {/* Console */}
-        <div className="flex-1 min-h-[250px] flex flex-col">
-          <div className="flex items-center justify-between px-4 py-2.5 bg-white/[0.02] border-b border-white/10 shrink-0">
-            <span className="text-xs text-muted-foreground/60 font-mono">console</span>
+        {/* Output panel */}
+        <div
+          className={cn(
+            'flex h-[520px] flex-col overflow-hidden rounded-2xl border border-border bg-card',
+            mobilePanel !== 'output' && 'hidden lg:flex'
+          )}
+        >
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <span className="cap">Output</span>
+            {running ? (
+              <span className="cap text-foreground">
+                {lang === 'Python'
+                  ? 'Loading Python...'
+                  : lang === 'TypeScript'
+                    ? 'Transpiling...'
+                    : lang === 'Go' || lang === 'Rust' || lang === 'PHP'
+                      ? 'Compiling...'
+                      : 'Running...'}
+              </span>
+            ) : null}
           </div>
-          <div className="flex-1 overflow-y-auto p-4 bg-neutral-950 font-mono text-sm">
+          <div className="flex-1 overflow-y-auto p-4 font-mono text-[13px] leading-relaxed">
             {lines.length === 0 ? (
-              <div className="text-muted-foreground/30">Output appears here...</div>
+              <p className="text-subtle">Output appears here...</p>
             ) : (
-              <pre className="whitespace-pre-wrap break-all select-text">
+              <pre className="whitespace-pre-wrap break-words select-text">
                 {lines.map((l, i) => {
-                  let cls = 'text-neutral-300';
-                  if (l.startsWith('>')) cls = 'text-primary';
-                  else if (l.startsWith('< HTTP')) cls = /\s2\d\d\s/.test(l) ? 'text-green-400' : 'text-red-400';
-                  else if (l.startsWith('<')) cls = 'text-neutral-500';
-                  else if (l.toLowerCase().includes('error') || l.toLowerCase().includes('fail')) cls = 'text-red-400';
-                  return <div key={i} className={cls}>{l}</div>;
+                  let cls = 'text-muted-foreground';
+                  if (l.startsWith('>')) cls = 'text-foreground';
+                  else if (l.startsWith('< HTTP')) cls = /\s2\d\d\s/.test(l) ? 'text-ok-text' : 'text-destructive';
+                  else if (l.startsWith('<')) cls = 'text-subtle';
+                  else if (l.toLowerCase().includes('error') || l.toLowerCase().includes('fail')) cls = 'text-destructive';
+                  return (
+                    <div key={i} className={cls}>
+                      {l}
+                    </div>
+                  );
                 })}
               </pre>
             )}
           </div>
         </div>
-
-        {running && (
-          <div className="absolute inset-0 bg-black/50 flex items-center justify-center pointer-events-none z-10">
-            <div className="flex items-center gap-2 px-5 py-3 bg-neutral-900 rounded-xl shadow-2xl border border-white/10">
-              <Loader2 className="w-4 h-4 animate-spin text-primary" />
-              <span className="text-sm font-semibold text-white">
-                {lang === 'Python' ? 'Loading Python...' : lang === 'TypeScript' ? 'Transpiling...' : (lang === 'Go' || lang === 'Rust' || lang === 'PHP') ? 'Compiling & running...' : 'Running...'}
-              </span>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

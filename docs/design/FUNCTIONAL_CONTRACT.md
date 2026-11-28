@@ -1,0 +1,11 @@
+# Functional Contract — mrevi-main
+- DB navigation (`getNavigationLinks`) + `#section-*` scroll-spy & hash scroll retry (0/50/150ms)
+- Locale switcher across 5 locales (`en|id|fr|es|de`)
+- Cookie consent banner + footer `ConsentReopen`
+- Auth login/logout/session (`AuthProvider`) + Admin link visible only for admin role
+- `TrafficBeacon` pageview telemetry
+- Blog OG image generation & `/blog/[slug]` + `/blog/api-docs`
+- Code sandbox runner (`/sandbox`: JS/TS/Python/curl/Go/Rust/PHP) untouched
+- `/profile` update (URL & length validation), Passkeys, TOTP, Sessions, Danger zone
+- DB `ThemeProvider` presets + light/dark `ThemeToggle` (`hello-theme`)
+- Proxy gating for maintenance & coming-soon modes

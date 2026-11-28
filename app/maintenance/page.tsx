@@ -8,7 +8,7 @@ export default function MaintenancePage() {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap"
           rel="stylesheet"
         />
         <style>{`
@@ -37,7 +37,7 @@ export default function MaintenancePage() {
           body {
             background: var(--bg);
             color: var(--fg);
-            font-family: 'Inter', system-ui, sans-serif;
+            font-family: 'Inter Tight', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
             min-height: 100vh;
             padding: 2rem;
@@ -59,7 +59,7 @@ export default function MaintenancePage() {
           }
           .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--info); display: inline-block; }
           h1 {
-            font-family: 'Poppins', system-ui, sans-serif;
+            font-family: 'Instrument Serif', ui-serif, Georgia, serif;
             font-size: clamp(3.5rem, 11vw, 7rem);
             font-weight: 400;
             line-height: 0.98;

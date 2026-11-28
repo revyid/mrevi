@@ -1,76 +1,156 @@
 "use client";
 
-import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
-import { cva, type VariantProps } from "class-variance-authority";
+import * as React from "react";
 import { cn } from "@/lib/utils";
 
-function Tabs({
+interface TabsContextValue {
+  value: string;
+  setValue: (v: string) => void;
+}
+
+const TabsContext = React.createContext<TabsContextValue | null>(null);
+
+export interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+}
+
+export function Tabs({
+  value: controlledValue,
+  defaultValue = "",
+  onValueChange,
   className,
-  orientation = "horizontal",
+  children,
   ...props
-}: TabsPrimitive.Root.Props) {
+}: TabsProps) {
+  const [internal, setInternal] = React.useState(defaultValue);
+  const value = controlledValue !== undefined ? controlledValue : internal;
+  const setValue = React.useCallback(
+    (next: string) => {
+      if (controlledValue === undefined) setInternal(next);
+      onValueChange?.(next);
+    },
+    [controlledValue, onValueChange]
+  );
+
   return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
-      data-orientation={orientation}
-      className={cn("group/tabs flex gap-4 data-horizontal:flex-col", className)}
-      {...props}
-    />
+    <TabsContext.Provider value={{ value, setValue }}>
+      <div data-slot="tabs" className={cn("w-full", className)} {...props}>
+        {children}
+      </div>
+    </TabsContext.Provider>
   );
 }
 
-const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center text-subtle group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
-  {
-    variants: {
-      variant: {
-        default: "rounded-full border border-border bg-transparent p-1 gap-1",
-        line: "border-b border-border gap-4 bg-transparent rounded-none",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-);
+export function TabsList({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  const ctx = React.useContext(TabsContext);
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const [bar, setBar] = React.useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+  const mountedRef = React.useRef(false);
 
-function TabsList({
-  className,
-  variant = "default",
-  ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
+  const measure = React.useCallback(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const active = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (!active) return;
+    setBar({
+      left: active.offsetLeft,
+      width: active.offsetWidth,
+      ready: mountedRef.current,
+    });
+    if (!mountedRef.current) {
+      requestAnimationFrame(() => {
+        mountedRef.current = true;
+      });
+    }
+  }, []);
+
+  React.useLayoutEffect(() => {
+    measure();
+  }, [ctx?.value, measure]);
+
+  React.useEffect(() => {
+    window.addEventListener("resize", measure);
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(measure).catch(() => {});
+    }
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
   return (
-    <TabsPrimitive.List
+    <div
+      ref={listRef}
+      role="tablist"
       data-slot="tabs-list"
-      data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
+      className={cn("relative flex items-center gap-6 overflow-x-auto border-b border-border", className)}
       {...props}
-    />
+    >
+      {children}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute bottom-0 left-0 h-[1.5px] bg-foreground",
+          bar.ready && "transition-[transform,width] duration-[600ms] ease-hello"
+        )}
+        style={{
+          width: bar.width ? `${bar.width}px` : undefined,
+          transform: `translate3d(${bar.left}px, 0, 0)`,
+          opacity: bar.width ? 1 : 0,
+        }}
+      />
+    </div>
   );
 }
 
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+export interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  value: string;
+}
+
+export function TabsTrigger({ value, className, children, ...props }: TabsTriggerProps) {
+  const ctx = React.useContext(TabsContext);
+  const active = ctx?.value === value;
   return (
-    <TabsPrimitive.Tab
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
       data-slot="tabs-trigger"
+      data-state={active ? "active" : "inactive"}
+      onClick={() => ctx?.setValue(value)}
       className={cn(
-        "relative inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs uppercase tracking-[.12em] whitespace-nowrap text-subtle cursor-pointer outline-none transition-[color,background-color,border-color] duration-[400ms] ease-hello group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start [@media(hover:hover)]:hover:text-foreground disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40",
-        "data-active:bg-foreground data-active:text-background",
+        "relative min-h-10 shrink-0 cursor-pointer pb-3 pt-2 text-xs uppercase tracking-[.14em] whitespace-nowrap outline-none",
+        "transition-colors duration-[400ms] ease-hello",
+        active ? "text-foreground" : "text-subtle [@media(hover:hover)]:hover:text-foreground",
         className
       )}
       {...props}
-    />
+    >
+      {children}
+    </button>
   );
 }
 
-function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+export interface TabsContentProps extends React.HTMLAttributes<HTMLDivElement> {
+  value: string;
+}
+
+export function TabsContent({ value, className, children, ...props }: TabsContentProps) {
+  const ctx = React.useContext(TabsContext);
+  const active = ctx?.value === value;
+  if (!active) return null;
   return (
-    <TabsPrimitive.Panel
+    <div
+      role="tabpanel"
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
+      className={cn("mt-6 animate-[hello-item-in_550ms_var(--hello-out)_both]", className)}
       {...props}
-    />
+    >
+      {children}
+    </div>
   );
 }
-
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants };

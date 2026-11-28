@@ -1,60 +1,22 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
-import { updateProfile, changePassword, deleteAccount, getOrCreateApiKeyAction, regenerateApiKeyAction } from "@/app/actions/auth";
-import { apiFetch } from "@/lib/api-client";
-import { useAuth } from "@/components/auth/AuthProvider";
-import { TotpPanel } from "@/components/totp-panel";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import * as React from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { updateProfile } from "@/app/actions/auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Spinner } from "@/components/ui/spinner";
-import { ImageUpload } from "@/components/ImageUpload";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  ProfileIdentity,
+  type ProfileIdentityValues,
+} from "@/components/profile/profile-identity";
+import { ProfileSecurity } from "@/components/profile/profile-security";
+import { ProfileSessions } from "@/components/profile/profile-sessions";
+import { ProfileDanger } from "@/components/profile/profile-danger";
 import { formatDate, getInitials } from "@/lib/utils";
-import { renderMarkdown } from "@/lib/markdown";
-import { useTranslations } from "next-intl";
-import { toast } from "sonner";
-import { useLocale } from "next-intl";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
-  UserIcon,
-  ShieldIcon,
-  KeyIcon,
-  MonitorIcon,
-  SmartphoneIcon,
-  LogOutIcon,
-  TrashIcon,
-  GlobeIcon,
-  CalendarIcon,
-  AtSignIcon,
-  Copy,
-  Check
-} from "lucide-react";
-// ============================================================
-// Types
-// ============================================================
+
 interface ProfileFormProps {
   profile: {
     id: string;
@@ -72,757 +34,143 @@ interface ProfileFormProps {
   };
 }
 
-interface Session {
-  id: string;
-  token: string;
-  created_at: string;
-  expires_at: string;
-  user_agent: string;
-  ip_address: string;
-  is_current: boolean;
-}
-
-interface Passkey {
-  id: string;
-  name: string;
-  device_type: string;
-  created_at: string;
-  last_used_at: string | null;
-}
-
-// ============================================================
-// Helpers
-// ============================================================
-
-function parseDevice(ua: string) {
-  if (!ua) return { browser: "Unknown", os: "Unknown", device: "desktop" as string };
-  const isMobile = /mobile|android|iphone|ipad/i.test(ua);
-  const isTablet = /ipad|tablet/i.test(ua);
-  let browser = "Unknown";
-  if (ua.includes("Firefox/")) browser = "Firefox";
-  else if (ua.includes("Edg/")) browser = "Edge";
-  else if (ua.includes("Chrome/")) browser = "Chrome";
-  else if (ua.includes("Safari/")) browser = "Safari";
-  let os = "Unknown";
-  if (ua.includes("Windows")) os = "Windows";
-  else if (ua.includes("Mac OS")) os = "macOS";
-  else if (ua.includes("Linux")) os = "Linux";
-  else if (ua.includes("Android")) os = "Android";
-  else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
-  const device = isTablet ? "tablet" : isMobile ? "mobile" : "desktop";
-  return { browser, os, device };
-}
-
-function DeviceIcon({ device }: { device: string }) {
-  if (device === "mobile" || device === "tablet") {
-    return <SmartphoneIcon className="size-4 text-muted-foreground" />;
-  }
-  return <MonitorIcon className="size-4 text-muted-foreground" />;
-}
-
-// ============================================================
-// Component
-// ============================================================
-
 export function ProfileForm({ profile }: ProfileFormProps) {
-  const router = useRouter();
-  const { logout } = useAuth();
   const t = useTranslations("profile");
-
-  // Profile state
-  const [name, setName] = useState(profile.name || "");
-  const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url || "");
-  const [bio, setBio] = useState(profile.bio || "");
-  const [website, setWebsite] = useState(profile.website || "");
-  const [dob, setDob] = useState(profile.dob || "");
-  const [username, setUsername] = useState(profile.username || "");
-  const [githubReadmeUrl, setGithubReadmeUrl] = useState(profile.github_readme_url || "");
-  const [saving, setSaving] = useState(false);
-
+  const tCommon = useTranslations("common");
   const tLocale = useLocale();
-  const locale = tLocale || (typeof window !== "undefined" && window.location.pathname.startsWith("/id") ? "id" : "en");
+  const locale =
+    tLocale ||
+    (typeof window !== "undefined" && window.location.pathname.startsWith("/id") ? "id" : "en");
 
-  // Password
-  const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [changingPassword, setChangingPassword] = useState(false);
+  const initialValues: ProfileIdentityValues = React.useMemo(
+    () => ({
+      name: profile.name || "",
+      avatarUrl: profile.avatar_url || "",
+      bio: profile.bio || "",
+      website: profile.website || "",
+      dob: profile.dob || "",
+      username: profile.username || "",
+      githubReadmeUrl: profile.github_readme_url || "",
+    }),
+    [profile]
+  );
 
-  // Sessions
-  const [sessions, setSessions] = useState<Session[]>([]);
-  const [loadingSessions, setLoadingSessions] = useState(true);
-  const [logoutAllConfirm, setLogoutAllConfirm] = useState(false);
-  const [loggingOut, setLoggingOut] = useState<string | null>(null);
+  const [savedValues, setSavedValues] = React.useState<ProfileIdentityValues>(initialValues);
+  const [values, setValues] = React.useState<ProfileIdentityValues>(initialValues);
+  const [saving, setSaving] = React.useState(false);
 
-  // Passkeys
-  const [passkeys, setPasskeys] = useState<Passkey[]>([]);
-  const [loadingPasskeys, setLoadingPasskeys] = useState(true);
-  const [deletePasskeyId, setDeletePasskeyId] = useState<string | null>(null);
+  const isDirty =
+    values.name !== savedValues.name ||
+    values.avatarUrl !== savedValues.avatarUrl ||
+    values.bio !== savedValues.bio ||
+    values.website !== savedValues.website ||
+    values.dob !== savedValues.dob ||
+    values.username !== savedValues.username ||
+    values.githubReadmeUrl !== savedValues.githubReadmeUrl;
 
-  // Delete account
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deletePassword, setDeletePassword] = useState("");
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
-  const [deleting, setDeleting] = useState(false);
+  function handleFieldChange<K extends keyof ProfileIdentityValues>(
+    key: K,
+    value: ProfileIdentityValues[K]
+  ) {
+    setValues((prev) => ({ ...prev, [key]: value }));
+  }
 
-  // API Key
-  type ApiKeyMeta = { id: string; keyPrefix: string; rateLimit: number; isActive: boolean; createdAt: string; lastUsedAt?: string | null; usageCount?: number };
-  const [apiKeyMeta, setApiKeyMeta] = useState<ApiKeyMeta | null>(null);
-  const [loadingApiKey, setLoadingApiKey] = useState(true);
-  const [regenConfirm, setRegenConfirm] = useState(false);
-  const [regeningKey, setRegeningKey] = useState(false);
-  const [copiedApiKey, setCopiedApiKey] = useState(false);
-  const [storedKey, setStoredKey] = useState<string>("");
-
-  const fetchSessions = useCallback(async () => {
-    setLoadingSessions(true);
-    try {
-      const data = await apiFetch<{ sessions: Session[] }>("/api/auth/sessions");
-      setSessions(data.sessions || []);
-    } catch { /* ignore */ }
-    setLoadingSessions(false);
-  }, []);
-
-  const fetchPasskeys = useCallback(async () => {
-    setLoadingPasskeys(true);
-    try {
-      const data = await apiFetch<{ passkeys: Passkey[] }>("/api/auth/passkey/list");
-      setPasskeys(data.passkeys || []);
-    } catch { /* ignore */ }
-    setLoadingPasskeys(false);
-  }, []);
-
-  const fetchApiKey = useCallback(async () => {
-    setLoadingApiKey(true);
-    try {
-      const result = await getOrCreateApiKeyAction();
-      if (result.success && result.id) {
-        setApiKeyMeta({ id: result.id, keyPrefix: result.keyPrefix!, rateLimit: result.rateLimit!, isActive: result.isActive!, createdAt: result.createdAt!, lastUsedAt: result.lastUsedAt, usageCount: result.usageCount });
-        if (result.key) {
-          try { localStorage.setItem(`mrevi_api_key_${result.id}`, result.key); } catch { /* ignore */ }
-          setStoredKey(result.key);
-        } else {
-          try { setStoredKey(localStorage.getItem(`mrevi_api_key_${result.id}`) || ""); } catch { /* ignore */ }
-        }
-      }
-    } catch { /* ignore */ }
-    setLoadingApiKey(false);
-  }, []);
-
-  useEffect(() => {
-    fetchSessions();
-    fetchPasskeys();
-    fetchApiKey();
-  }, [fetchSessions, fetchPasskeys, fetchApiKey]);
-
-  // ============================================================
-  // Handlers
-  // ============================================================
+  function handleReset() {
+    setValues(savedValues);
+  }
 
   async function handleSaveProfile() {
     setSaving(true);
-    const result = await updateProfile({ name, avatarUrl, bio, website, dob, username, githubReadmeUrl });
+    const result = await updateProfile({
+      name: values.name,
+      avatarUrl: values.avatarUrl,
+      bio: values.bio,
+      website: values.website,
+      dob: values.dob,
+      username: values.username,
+      githubReadmeUrl: values.githubReadmeUrl,
+    });
     if (result.success) {
-      toast.success("Profile saved");
+      setSavedValues(values);
+      toast.success(t("updateSuccess"));
     } else {
-      toast.error(result.error || "Failed to update profile");
+      toast.error(result.error || t("updateError"));
     }
     setSaving(false);
   }
 
-  async function handleChangePassword() {
-    if (newPassword.length < 6) {
-      toast.error("Password must be at least 6 characters");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      toast.error("Passwords do not match");
-      return;
-    }
-    setChangingPassword(true);
-    const result = await changePassword(
-      profile.provider === "credentials" ? currentPassword : "",
-      newPassword
-    );
-    if (result.success) {
-      toast.success("Password saved — you can now sign in with email & password");
-      setShowPasswordModal(false);
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-    } else {
-      toast.error(result.error || "Failed to change password");
-    }
-    setChangingPassword(false);
-  }
-
-  async function handleLogoutSession(sessionId: string) {
-    setLoggingOut(sessionId);
-    try {
-      await apiFetch("/api/auth/revoke", {
-        method: "POST",
-        body: JSON.stringify({ sessionId }),
-      });
-      setSessions((prev) => prev.filter((s) => s.id !== sessionId));
-      toast.success("Session logged out");
-    } catch {
-      toast.error("Failed to logout session");
-    }
-    setLoggingOut(null);
-  }
-
-  async function handleLogoutAll() {
-    setLoggingOut("all");
-    try {
-      await apiFetch("/api/auth/revoke", {
-        method: "POST",
-        body: JSON.stringify({ revokeAll: true }),
-      });
-      toast.success("All other sessions logged out");
-      fetchSessions();
-    } catch {
-      toast.error("Failed to logout all sessions");
-    }
-    setLoggingOut(null);
-    setLogoutAllConfirm(false);
-  }
-
-  async function handleAddPasskey() {
-    // Passkeys are RP-bound to api.revy.my.id — the ceremony must run on the
-    // auth domain. Redirect there; the list on this page stays in sync after.
-    const authBase = process.env.NEXT_PUBLIC_AUTH_URL || "https://api.revy.my.id";
-    window.location.href = `${authBase}/account?tab=passkeys`;
-  }
-
-  async function handleDeletePasskey() {
-    if (!deletePasskeyId) return;
-    try {
-      await apiFetch(`/api/auth/passkey/${deletePasskeyId}`, { method: "DELETE" });
-      setPasskeys((prev) => prev.filter((p) => p.id !== deletePasskeyId));
-      toast.success("Passkey deleted");
-    } catch {
-      toast.error("Failed to delete passkey");
-    }
-    setDeletePasskeyId(null);
-  }
-
-  async function handleDeleteAccount() {
-    if (profile.provider === "credentials" && deletePassword.length < 1) {
-      toast.error("Please enter your password");
-      return;
-    }
-    if (deleteConfirmText !== "DELETE") {
-      toast.error("Please type DELETE to confirm");
-      return;
-    }
-    setDeleting(true);
-    const result = await deleteAccount(deletePassword);
-    if (result.success) {
-      toast.success("Account deleted successfully");
-      await logout();
-    } else {
-      toast.error(result.error || "Failed to delete account");
-    }
-    setDeleting(false);
-  }
-
-  async function handleRegenApiKey() {
-    setRegeningKey(true);
-    const result = await regenerateApiKeyAction();
-    if (result.success && result.id) {
-      setApiKeyMeta({ id: result.id, keyPrefix: result.keyPrefix!, rateLimit: result.rateLimit!, isActive: result.isActive!, createdAt: result.createdAt! });
-      if (result.key) {
-        try { localStorage.setItem(`mrevi_api_key_${result.id}`, result.key); } catch { /* ignore */ }
-        setStoredKey(result.key);
-      }
-      toast.success("API key regenerated");
-    } else {
-      toast.error(result.error || "Failed to regenerate API key");
-    }
-    setRegenConfirm(false);
-    setRegeningKey(false);
-  }
-
-  function copyApiKey() {
-    const val = storedKey || (apiKeyMeta ? `${apiKeyMeta.keyPrefix}${"•".repeat(30)}` : "");
-    if (!storedKey) { toast.error("Full key not available — regenerate to reveal it"); return; }
-    navigator.clipboard.writeText(val);
-    setCopiedApiKey(true);
-    setTimeout(() => setCopiedApiKey(false), 2000);
-  }
-
-  // ============================================================
-  // Render
-  // ============================================================
-
   return (
-    <div className="max-w-5xl mx-auto py-8 flex flex-col gap-6">
-      <div>
-        <h1 className="serif text-5xl sm:text-6xl md:text-7xl lg:text-[84px] leading-[0.98]">
-          <span className="block">MY</span>
-          <span className="block text-muted-foreground/20">PROFILE</span>
-        </h1>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2 items-start">
-      {/* ─── LEFT COLUMN ─── */}
-      <div className="space-y-6">
-      {/* ─── Profile Info ─── */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <UserIcon className="size-4" />
-            Profile Information
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-5">
-          <div className="flex items-center gap-5">
-            <Avatar className="size-20">
-              <AvatarImage src={avatarUrl} alt={name} />
-              <AvatarFallback className="text-2xl font-bold">{getInitials(name)}</AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <h2 className="font-sans text-xl font-medium">{name || "No name"}</h2>
-              <p className="text-sm text-muted-foreground">{profile.email}</p>
-              <div className="flex items-center gap-2 mt-2">
-                <Badge variant={profile.role === "admin" ? "default" : "secondary"}>{profile.role}</Badge>
-                <span className="text-xs text-muted-foreground">Member since {formatDate(profile.created_at)}</span>
-              </div>
-            </div>
+    <div className="space-y-10 pt-4 pb-20">
+      {/* Identity Header */}
+      <header className="flex flex-wrap items-center gap-6">
+        <Avatar className="size-20 border border-input">
+          <AvatarImage src={values.avatarUrl} alt={values.name} />
+          <AvatarFallback className="text-xl">{getInitials(values.name)}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="serif text-[clamp(36px,6vw,56px)] leading-[1.0] text-foreground">
+              {values.name || t("title")}
+              <em>.</em>
+            </h1>
+            <Badge dot={profile.role === "admin" ? "info" : "ok"}>{profile.role}</Badge>
           </div>
+          <p className="text-sm text-muted-foreground">
+            {profile.email} · Member since {formatDate(profile.created_at)}
+          </p>
+        </div>
+      </header>
 
-          <Separator />
+      {/* Settings Tabs */}
+      <Tabs defaultValue="identity">
+        <TabsList>
+          <TabsTrigger value="identity">{locale === "id" ? "Profil" : t("title")}</TabsTrigger>
+          <TabsTrigger value="security">{locale === "id" ? "Keamanan" : t("security")}</TabsTrigger>
+          <TabsTrigger value="sessions">{locale === "id" ? "Sesi" : t("activeSessions")}</TabsTrigger>
+          <TabsTrigger value="danger">{locale === "id" ? "Zona bahaya" : t("dangerZone")}</TabsTrigger>
+        </TabsList>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Avatar</label>
-            <ImageUpload onUpload={setAvatarUrl} currentImage={avatarUrl} />
-          </div>
+        <TabsContent value="identity">
+          <ProfileIdentity
+            email={profile.email}
+            locale={locale}
+            values={values}
+            onChange={handleFieldChange}
+          />
+        </TabsContent>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium" htmlFor="profile-name">Full Name</label>
-              <Input id="profile-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium" htmlFor="profile-email">Email</label>
-              <Input id="profile-email" autoComplete="email" value={profile.email} disabled className="opacity-60" />
-            </div>
-          </div>
+        <TabsContent value="security">
+          <ProfileSecurity provider={profile.provider} />
+        </TabsContent>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium flex items-center gap-1">
-              <AtSignIcon className="size-3" /> Username
-            </label>
-            <div className="flex gap-2 items-center">
-              <Input
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="revy8k"
-                className="font-mono"
-              />
-              {username && (
-                <a
-                  href={`/${locale}/user/${username}`}
-                  className="text-xs text-muted-foreground hover:text-foreground shrink-0 underline underline-offset-2"
-                >
-                  /user/{username}
-                </a>
-              )}
-            </div>
-          </div>
+        <TabsContent value="sessions">
+          <ProfileSessions />
+        </TabsContent>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="profile-bio">Bio</label>
-            <Textarea id="profile-bio" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Tell us about yourself..." rows={3} aria-describedby="profile-bio-hint" />
-            <p id="profile-bio-hint" className="text-xs text-muted-foreground">{t("bioMarkdownHint")}</p>
-            {bio.trim() && (
-              <div
-                aria-hidden="true"
-                className="rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground leading-relaxed space-y-2 [&_h1]:text-lg [&_h2]:text-base [&_h3]:text-sm [&_h1]:font-bold [&_h2]:font-bold [&_h3]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_a]:text-primary [&_a]:underline [&_code]:font-mono [&_code]:text-xs"
-                dangerouslySetInnerHTML={{ __html: renderMarkdown(bio) }}
-              />
-            )}
-          </div>
+        <TabsContent value="danger">
+          <ProfileDanger provider={profile.provider} />
+        </TabsContent>
+      </Tabs>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium flex items-center gap-1" htmlFor="profile-website"><GlobeIcon aria-hidden="true" className="size-3" /> Website</label>
-              <Input id="profile-website" type="url" autoComplete="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://..." />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium flex items-center gap-1" htmlFor="profile-readme"><GlobeIcon aria-hidden="true" className="size-3" /> README.md</label>
-              <Input id="profile-readme" type="url" autoComplete="url" value={githubReadmeUrl} onChange={(e) => setGithubReadmeUrl(e.target.value)} placeholder="https://github.com/username/repo" />
-              <p className="text-xs text-muted-foreground">
-                {locale === "id"
-                  ? "Link repo GitHub - README.md repo itu otomatis muncul di profil publik"
-                  : "GitHub repo link - its README.md auto-shows on your public profile"}
-              </p>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium flex items-center gap-1"><CalendarIcon className="size-3" /> Date of Birth</label>
-              <Input type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
-            </div>
-          </div>
-
-          <Button onClick={handleSaveProfile} disabled={saving} className="self-start">
-            <Spinner className={`size-4 mr-2 ${saving ? "" : "hidden"}`}/>
-            Save Changes
-          </Button>
-        </CardContent>
-      </Card>
-      </div>
-
-      {/* ─── RIGHT COLUMN ─── */}
-      <div className="space-y-6">
-      {/* ─── Security ─── */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ShieldIcon className="size-4" />
-            Security
-          </CardTitle>
-          <CardDescription>Manage your password and account security</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium">Password</p>
-              <p className="text-xs text-muted-foreground">
-                {profile.provider === "credentials"
-                  ? "Last changed: unknown"
-                  : "No password yet — set one to sign in with email & password"}
-              </p>
-            </div>
-            <Button variant="outline" size="sm" onClick={() => setShowPasswordModal(true)}>
-              {profile.provider === "credentials" ? "Change Password" : "Set Password"}
+      {/* Sticky bottom-center unsaved changes pill */}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4"
+      >
+        {isDirty ? (
+          <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-input bg-background py-2 pl-5 pr-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,.45)] animate-[hello-item-in_450ms_var(--hello-out)_both]">
+            <span className="text-xs text-muted-foreground">
+              {locale === "id" ? "Perubahan belum disimpan" : "Unsaved changes"}
+            </span>
+            <Button type="button" variant="ghost" size="sm" onClick={handleReset} disabled={saving}>
+              {tCommon("cancel")}
+            </Button>
+            <Button type="button" size="sm" onClick={handleSaveProfile} loading={saving}>
+              {tCommon("save")}
             </Button>
           </div>
-
-          <Separator />
-        </CardContent>
-      </Card>
-
-      {/* ─── Two-Factor Authentication ─── */}
-      <TotpPanel />
-
-      {/* ─── Passkeys ─── */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <KeyIcon className="size-4" />
-            Passkeys
-          </CardTitle>
-          <CardDescription>Login tanpa password pakai fingerprint atau Face ID</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {loadingPasskeys ? (
-            <div className="flex justify-center py-4"><Spinner className="size-5" /></div>
-          ) : passkeys.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No passkeys yet</p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {passkeys.map((pk) => (
-                <div key={pk.id} className="flex items-center justify-between p-3 rounded-lg border">
-                  <div className="flex items-center gap-3">
-                    <KeyIcon className="size-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm font-medium">{pk.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {pk.device_type === "multiDevice" ? "Multi-device" : "Single-device"} &middot; Created {formatDate(pk.created_at)}
-                        {pk.last_used_at && <> &middot; Last used {formatDate(pk.last_used_at)}</>}
-                      </p>
-                    </div>
-                  </div>
-                  <Button variant="ghost" size="icon-xs" className="text-destructive" onClick={() => setDeletePasskeyId(pk.id)}>
-                    <TrashIcon />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-          <Button variant="outline" size="sm" onClick={handleAddPasskey} className="self-start">
-            <KeyIcon data-icon="inline-start" />
-            Add Passkey
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* ─── Active Sessions ─── */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <MonitorIcon className="size-4" />
-            Active Sessions
-          </CardTitle>
-          <CardDescription>Devices currently signed in to your account</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {loadingSessions ? (
-            <div className="flex justify-center py-4"><Spinner className="size-5" /></div>
-          ) : sessions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No active sessions</p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {sessions.map((session) => {
-                const device = parseDevice(session.user_agent);
-                return (
-                  <div key={session.id} className="flex items-center justify-between p-3 rounded-lg border">
-                    <div className="flex items-center gap-3">
-                      <DeviceIcon device={device.device} />
-                      <div>
-                        <p className="text-sm font-medium flex items-center gap-2">
-                          {device.browser} on {device.os}
-                          {session.is_current && <Badge variant="default" className="text-[10px] h-4 px-1.5">Current</Badge>}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {formatDate(session.created_at)} &middot; {session.ip_address || "Unknown IP"}
-                        </p>
-                      </div>
-                    </div>
-                    {!session.is_current && (
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        className="text-destructive"
-                        onClick={() => handleLogoutSession(session.id)}
-                        disabled={loggingOut === session.id}
-                      >
-                        {loggingOut === session.id ? <Spinner className="size-3" /> : <LogOutIcon />}
-                      </Button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {sessions.filter((s) => !s.is_current).length > 0 && (
-            <>
-              <Separator />
-              <Button variant="outline" size="sm" className="self-start text-destructive hover:text-destructive" onClick={() => setLogoutAllConfirm(true)}>
-                <LogOutIcon data-icon="inline-start" />
-                Logout All Other Devices
-              </Button>
-            </>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* ─── API Key ─── */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <KeyIcon className="size-4" />
-            API Authentication
-          </CardTitle>
-          <CardDescription>Use this key to access the portfolio API programmatically.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {loadingApiKey ? (
-            <div className="flex justify-center py-4"><Spinner className="size-5" /></div>
-          ) : !apiKeyMeta ? (
-            <p className="text-sm text-muted-foreground">No API key found.</p>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row gap-2">
-                <code className="flex-1 p-3 bg-muted rounded-lg text-sm font-mono text-foreground break-all select-all border border-border">
-                  {storedKey || `${apiKeyMeta.keyPrefix}${"•".repeat(30)}`}
-                </code>
-                <Button
-                  variant="outline"
-                  onClick={copyApiKey}
-                  disabled={!storedKey}
-                  className="shrink-0"
-                >
-                  {copiedApiKey ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
-                  {copiedApiKey ? "Copied" : "Copy Key"}
-                </Button>
-              </div>
-
-              {!storedKey && (
-                <p className="text-xs text-yellow-500">
-                  Full key is hidden for security. If you lost it, click &quot;Regenerate&quot; below to create a new one.
-                </p>
-              )}
-
-              <div className="text-xs text-muted-foreground space-y-1">
-                <p className="flex items-center gap-2">
-                  Rate Limit: {apiKeyMeta.rateLimit} requests / hour
-                  {apiKeyMeta.usageCount !== undefined && (
-                    <span className={`font-semibold ${apiKeyMeta.usageCount >= apiKeyMeta.rateLimit ? 'text-red-500' : 'text-green-500'}`}>
-                      ({apiKeyMeta.usageCount} used this hour)
-                    </span>
-                  )}
-                </p>
-                {apiKeyMeta.lastUsedAt && <p>Last Used: {formatDate(apiKeyMeta.lastUsedAt)}</p>}
-                <p>Created: {formatDate(apiKeyMeta.createdAt)}</p>
-              </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setRegenConfirm(true)}
-                className="self-start text-yellow-500 border-yellow-500/30 hover:bg-yellow-500/10"
-              >
-                Regenerate Key
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* ─── Danger Zone ─── */}
-      <Card className="border-destructive/30">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-destructive">
-            <TrashIcon className="size-4" />
-            Danger Zone
-          </CardTitle>
-          <CardDescription>Irreversible account actions</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button variant="destructive" size="sm" onClick={() => setShowDeleteConfirm(true)}>
-            Delete Account
-          </Button>
-        </CardContent>
-      </Card>
+        ) : null}
       </div>
-      </div>
-
-      {/* ============================================================ */}
-      {/* MODALS                                                       */}
-      {/* ============================================================ */}
-
-      {/* Change / Set Password */}
-      <Dialog open={showPasswordModal} onOpenChange={() => setShowPasswordModal(false)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {profile.provider === "credentials" ? "Change Password" : "Set Password"}
-            </DialogTitle>
-            <DialogDescription>
-              {profile.provider === "credentials"
-                ? "Enter your current password and the new one"
-                : "Create a password to sign in with email & password on any device"}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-4">
-            {profile.provider === "credentials" && (
-              <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="profile-current-password">Current Password</label>
-                <Input id="profile-current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
-              </div>
-            )}
-            <div className="space-y-2">
-              <label className="text-sm font-medium" htmlFor="profile-new-password">New Password</label>
-              <Input id="profile-new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimum 6 characters" />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium" htmlFor="profile-confirm-password">Confirm New Password</label>
-              <Input id="profile-confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowPasswordModal(false)}>Cancel</Button>
-            <Button onClick={handleChangePassword} disabled={changingPassword}>
-              <Spinner className={`size-4 mr-2 ${changingPassword ? "" : "hidden"}`} />
-              Save
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Logout All Confirm */}
-      <AlertDialog open={logoutAllConfirm} onOpenChange={() => setLogoutAllConfirm(false)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Logout All Devices</AlertDialogTitle>
-            <AlertDialogDescription>All other sessions will be logged out. You will remain signed in on this device.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleLogoutAll} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              <Spinner className={`size-4 mr-2 ${loggingOut === "all" ? "" : "hidden"}`} />
-              Logout All
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Delete Passkey Confirm */}
-      <AlertDialog open={!!deletePasskeyId} onOpenChange={() => setDeletePasskeyId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Passkey</AlertDialogTitle>
-            <AlertDialogDescription>This passkey will be permanently deleted.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePasskey} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Delete Account Confirm */}
-      <AlertDialog open={showDeleteConfirm} onOpenChange={() => { setShowDeleteConfirm(false); setDeletePassword(""); setDeleteConfirmText(""); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Account</AlertDialogTitle>
-            <AlertDialogDescription>
-              All your data will be permanently deleted. This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="flex flex-col gap-3 py-2">
-            {profile.provider === "credentials" && (
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Password</label>
-                <Input type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} placeholder="Please enter your password" />
-              </div>
-            )}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Type <span className="font-bold">DELETE</span> to confirm</label>
-              <Input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="DELETE" />
-            </div>
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteAccount}
-              disabled={deleteConfirmText !== "DELETE" || deleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              <Spinner className={`size-4 mr-2 ${deleting ? "" : "hidden"}`} />
-              Delete Account
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Regenerate API Key Confirm */}
-      <AlertDialog open={regenConfirm} onOpenChange={() => setRegenConfirm(false)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Regenerate API Key</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure? Any existing applications/scripts using your old API key will stop working immediately.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleRegenApiKey}
-              disabled={regeningKey}
-              className="bg-yellow-600 text-white hover:bg-yellow-700"
-            >
-              <Spinner className={`size-4 mr-2 ${regeningKey ? "" : "hidden"}`} />
-              Regenerate
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

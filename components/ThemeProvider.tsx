@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { clearInlineThemeOverrides, resolvePreferredDark } from "@/components/theme-toggle";
 
 interface ThemeProviderProps {
   theme: Record<string, string>;
 }
+
+const STORAGE_KEY = "hello-theme";
 
 function srgbToLinear(c: number): number {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
@@ -32,9 +36,33 @@ export function hexToOklch(hex: string): string {
 }
 
 export function ThemeProvider({ theme }: ThemeProviderProps) {
+  const pathname = usePathname();
+
+  // Always re-sync html.dark across locale switches & soft navigations
   useEffect(() => {
-    if (!theme || Object.keys(theme).length === 0) return;
     const root = document.documentElement;
+    const isDark = resolvePreferredDark();
+    root.classList.toggle("dark", isDark);
+  }, [pathname]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const isDark = resolvePreferredDark();
+    root.classList.toggle("dark", isDark);
+
+    // Respect explicit user light/dark preference over DB inline overrides
+    let manualChoice: string | null = null;
+    try {
+      manualChoice = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      manualChoice = null;
+    }
+    if (manualChoice === "light" || manualChoice === "dark") {
+      clearInlineThemeOverrides();
+      return;
+    }
+
+    if (!theme || Object.keys(theme).length === 0) return;
     root.classList.add("theme-changing");
 
     const bg = theme.theme_background ? hexToOklch(theme.theme_background) : null;
@@ -102,7 +130,7 @@ export function ThemeProvider({ theme }: ThemeProviderProps) {
     }
 
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-changing")));
-  }, [theme]);
+  }, [theme, pathname]);
 
   return null;
 }

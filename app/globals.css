@@ -206,7 +206,7 @@
 [data-sonner-toaster] [data-sonner-toast][data-removed="true"] { filter: blur(14px); transition-duration: .5s; transition-timing-function: var(--hello-out2); }
 .hello-toast {
   display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 14px 15px 16px; border-radius: 16px;
-  background: var(--foreground); color: var(--background); box-shadow: 0 12px 40px -12px rgba(0,0,0,.45);
+  background: var(--foreground); color: var(--background); box-shadow: 0 1px 2px rgb(0 0 0/.06), 0 4px 12px rgb(0 0 0/.08), 0 16px 40px rgb(0 0 0/.10);
 }
 .hello-toast [data-title] { font-weight: 500; font-size: 14px; }
 .hello-toast [data-description] { font-size: 13px; opacity: .6; }
@@ -249,6 +249,16 @@ html[data-hello-seen] .hello-loader { display: none; }
     transition-duration: .01s !important; transition-delay: 0s !important;
   }
 }
+
+/* ---------- permukaan browser & tingkat gerak produk (§0b.5 & §4.4) ---------- */
+:root { caret-color: var(--foreground); accent-color: var(--foreground); scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.dark .hello-toast { box-shadow: 0 1px 2px rgb(0 0 0/.10), 0 4px 12px rgb(0 0 0/.13), 0 16px 40px rgb(0 0 0/.16); }
+html[data-tier="product"] .btn-l, html[data-tier="product"] .btn-l2,
+html[data-tier="product"] .arrow { transition-duration: .15s; }
+html[data-tier="product"] .btn-sp { transition-duration: .15s; }
+html[data-tier="product"] .tlink { transition-duration: .2s; }
+html[data-tier="product"] .field, html[data-tier="product"] .field::after { transition-duration: .2s; }
+html[data-tier="product"] [data-sonner-toaster] [data-sonner-toast] { transition-duration: .32s, .32s, .32s, .2s; }
 /* ===== HELLO:END ===== */
 
 /* ---------- mrevi-specific ---------- */

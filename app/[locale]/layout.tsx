@@ -134,6 +134,8 @@ export async function LocaleLayout({
     >
       <head>
         <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)" />
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-background text-foreground font-sans">

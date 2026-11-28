@@ -200,7 +200,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   let sectionIndex = 0;
   const nextCap = (label: string) => {
     sectionIndex += 1;
-    return `${String(sectionIndex).padStart(2, "0")} — ${label}`;
+    return label;
   };
 
   return (

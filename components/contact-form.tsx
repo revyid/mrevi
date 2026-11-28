@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -68,70 +70,72 @@ export function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="animate-panel-enter text-center py-12 space-y-3 rounded-2xl border border-border bg-card/50 px-6" role="status">
+      <div className="animate-panel-enter text-center py-12 space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] px-6" role="status">
         <svg viewBox="0 0 24 24" fill="none" stroke="#f46c38" strokeWidth="2" aria-hidden="true" className="size-12 mx-auto">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
           <polyline points="22 4 12 14.01 9 11.01" />
         </svg>
         <p className="text-lg font-medium font-heading">{t("thankYou")}</p>
         <p className="text-sm text-muted-foreground">{t("sentDesc")}</p>
-        <Button variant="outline" size="sm" className="rounded-full px-5" onClick={() => setSubmitted(false)}>{t("sendAnother")}</Button>
+        <Button variant="outline" size="sm" className="rounded-xl px-5" onClick={() => setSubmitted(false)}>{t("sendAnother")}</Button>
       </div>
     );
   }
 
+  const fieldClass =
+    "h-12 w-full rounded-xl bg-white/[0.04] border border-white/10 px-4 text-sm text-foreground placeholder:text-muted-foreground/70 transition-[border-color,background-color] duration-300 ease-[var(--hello-out)] hover:border-white/20 focus-visible:bg-white/[0.06] focus-visible:border-[#f46c38] focus-visible:ring-0 focus-visible:outline-none";
+  const labelClass = "block text-xs font-medium text-muted-foreground mb-2";
+
   return (
-    <form className="space-y-6" onSubmit={handleSubmit} noValidate>
+    <form className="space-y-5" onSubmit={handleSubmit} noValidate>
       {errors.server && (
         <p role="alert" className="animate-panel-enter text-sm text-red-400 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3">
           {errors.server}
         </p>
       )}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <div className="hello-field">
-            <input
-              id="contact-name"
-              name="name"
-              autoComplete="name"
-              placeholder=" "
-              aria-invalid={!!errors.name}
-              aria-describedby={errors.name ? "contact-name-error" : undefined}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-            <label htmlFor="contact-name">{t("nameLabel")} *</label>
-          </div>
+          <label className={labelClass} htmlFor="contact-name">{t("nameLabel")} *</label>
+          <Input
+            id="contact-name"
+            name="name"
+            autoComplete="name"
+            placeholder={t("name")}
+            aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? "contact-name-error" : undefined}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            className={fieldClass}
+          />
           {errors.name && <span id="contact-name-error" className="block text-xs text-red-400 mt-1.5">{errors.name}</span>}
         </div>
         <div>
-          <div className="hello-field">
-            <input
-              id="contact-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder=" "
-              aria-invalid={!!errors.email}
-              aria-describedby={errors.email ? "contact-email-error" : undefined}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-            <label htmlFor="contact-email">{t("emailLabel")} *</label>
-          </div>
+          <label className={labelClass} htmlFor="contact-email">{t("emailLabel")} *</label>
+          <Input
+            id="contact-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder={t("email")}
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? "contact-email-error" : undefined}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className={fieldClass}
+          />
           {errors.email && <span id="contact-email-error" className="block text-xs text-red-400 mt-1.5">{errors.email}</span>}
         </div>
       </div>
 
       <div>
-        <label className="block text-xs text-muted-foreground mb-2" htmlFor="contact-budget">{t("budget")}</label>
+        <label className={labelClass} htmlFor="contact-budget">{t("budget")}</label>
         <Select value={budget} onValueChange={(v) => setBudget(v || "")}>
-          <SelectTrigger id="contact-budget" className="h-11 w-full rounded-none border-0 border-b border-border bg-transparent px-0 text-foreground focus-visible:ring-0 focus-visible:border-[#f46c38]">
-            <SelectValue placeholder={t("budget")} />
+          <SelectTrigger id="contact-budget" className={fieldClass}>
+            <SelectValue placeholder="—" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent alignItemWithTrigger={false} sideOffset={6}>
             <SelectItem value="under-3k">{`< ${money(3000)}`}</SelectItem>
             <SelectItem value="3k-5k">{`${money(3000)} - ${money(5000)}`}</SelectItem>
             <SelectItem value="5k-10k">{`${money(5000)} - ${money(10000)}`}</SelectItem>
@@ -141,20 +145,19 @@ export function ContactForm() {
       </div>
 
       <div>
-        <div className="hello-field">
-          <textarea
-            id="contact-message"
-            name="message"
-            placeholder=" "
-            aria-invalid={!!errors.message}
-            aria-describedby={errors.message ? "contact-message-error" : undefined}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            required
-            rows={4}
-          />
-          <label htmlFor="contact-message">{t("messageLabel")} *</label>
-        </div>
+        <label className={labelClass} htmlFor="contact-message">{t("messageLabel")} *</label>
+        <Textarea
+          id="contact-message"
+          name="message"
+          placeholder={t("message")}
+          aria-invalid={!!errors.message}
+          aria-describedby={errors.message ? "contact-message-error" : undefined}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          required
+          rows={5}
+          className={`w-full rounded-xl bg-white/[0.04] border border-white/10 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/70 transition-[border-color,background-color] duration-300 ease-[var(--hello-out)] hover:border-white/20 focus-visible:bg-white/[0.06] focus-visible:border-[#f46c38] focus-visible:ring-0 focus-visible:outline-none resize-none ${errors.message ? "border-destructive/60" : ""}`}
+        />
         {errors.message && <span id="contact-message-error" className="block text-xs text-red-400 mt-1.5">{errors.message}</span>}
       </div>
 
@@ -166,7 +169,7 @@ export function ContactForm() {
       <Button
         type="submit"
         disabled={submitting}
-        className="w-full sm:w-auto min-w-[180px] h-12 px-8 rounded-full bg-[var(--accent-brand-strong)] text-white font-medium text-sm tracking-wide hover:opacity-90"
+        className="w-full h-12 rounded-xl bg-[var(--accent-brand-strong)] text-white font-medium text-sm tracking-wide hover:bg-[#f46c38]"
       >
         {submitting && <Spinner aria-hidden="true" className="size-4 mr-2" />}
         {submitting ? t("sending") : t("submit")}

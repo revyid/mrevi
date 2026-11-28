@@ -590,12 +590,10 @@ section[id],
 @keyframes helloOverlayIn {
   from {
     opacity: 0;
-    filter: blur(10px);
-    transform: translate3d(0, 14px, 0) scale(0.97);
+    transform: translate3d(0, 12px, 0) scale(0.97);
   }
   to {
     opacity: 1;
-    filter: blur(0);
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
@@ -603,25 +601,21 @@ section[id],
 @keyframes helloOverlayOut {
   from {
     opacity: 1;
-    filter: blur(0);
     transform: translate3d(0, 0, 0) scale(1);
   }
   to {
     opacity: 0;
-    filter: blur(10px);
-    transform: translate3d(0, 10px, 0) scale(0.98);
+    transform: translate3d(0, 8px, 0) scale(0.98);
   }
 }
 
 @keyframes helloMenuIn {
   from {
     opacity: 0;
-    filter: blur(8px);
-    transform: translate3d(0, -6px, 0) scale(0.98);
+    transform: translate3d(0, -6px, 0) scale(0.97);
   }
   to {
     opacity: 1;
-    filter: blur(0);
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
@@ -629,12 +623,10 @@ section[id],
 @keyframes helloMenuOut {
   from {
     opacity: 1;
-    filter: blur(0);
     transform: translate3d(0, 0, 0) scale(1);
   }
   to {
     opacity: 0;
-    filter: blur(8px);
     transform: translate3d(0, -4px, 0) scale(0.98);
   }
 }
@@ -695,9 +687,14 @@ section[id],
 [data-slot="dialog-content"],
 [data-slot="alert-dialog-content"],
 [data-slot="sheet-content"] {
-  background-color: color-mix(in oklch, var(--popover, var(--card)) 82%, transparent) !important;
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background-color: rgba(20, 20, 24, 0.72) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-slot="select-content"][data-open] {
+  animation: helloMenuIn 300ms var(--hello-out, cubic-bezier(0.16, 1, 0.3, 1)) both !important;
 }
 
 .hello-field {

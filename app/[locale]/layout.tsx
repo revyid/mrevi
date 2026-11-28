@@ -117,7 +117,7 @@ export async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <ThemeProvider theme={savedTheme} />
-            <Preloader label="M. REVI RAMADHAN" />
+            <Preloader subtitle="Welcome to my portfolio" label="M. Revi Ramadhan" domain="www.revy.my.id" />
             <TrafficBeacon site="porto" />
             <ViewportLogger />
             <ConsentBanner />

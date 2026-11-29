@@ -373,6 +373,25 @@ section[id], .legal-section[id] { scroll-margin-top: 6rem; }
     -webkit-mask-composite: source-in; mask-composite: intersect;
   }
   #hero > .creation-bg { right: max(0px, calc((100% - 1120px) / 2)); }  /* store: hero full-width, konten 1120px */
+  /* store ≥1024px: hero dua kolom + kartu demo di kanan → tangan dipusatkan di celah antar-kolom,
+     ujung jari bertemu di celah (kartu tidak menutupi), halo titik jadi titik fokus. */
+  @media (min-width: 1024px) {
+    #hero > .creation-bg {
+      --cw: min(100%, 1120px);
+      right: auto; top: 1.5rem; width: min(900px, 94%);
+      left: calc((100% - var(--cw)) / 2 + var(--cw) * .55); transform: translateX(-50%);
+      --decor-o: .5; --decor-o-dark: .58;
+    }
+    #hero > .creation-bg .c-spark { width: 40%; opacity: .8; background-size: 7px 7px; }
+    /* kartu demo: bingkai kaca + sudut halftone supaya terasa dicetak, tangan tetap terbaca di sekelilingnya */
+    #hero a.group { position: relative; background: color-mix(in srgb, var(--card) 70%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    #hero a.group::after {
+      content: ""; position: absolute; top: 0; right: 0; width: 62%; aspect-ratio: 16 / 7; pointer-events: none;
+      background-image: radial-gradient(circle, rgba(255,255,255,.7) .8px, transparent 1.4px); background-size: 7px 7px;
+      -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0, #000 0%, transparent 72%);
+              mask-image: radial-gradient(ellipse 100% 100% at 100% 0, #000 0%, transparent 72%);
+    }
+  }
   .creation-bg .c-cloud { filter: blur(1.5px); }
   .creation-bg .c-field { inset: 0; }
   @media (max-width: 767px) {
@@ -383,7 +402,7 @@ section[id], .legal-section[id] { scroll-margin-top: 6rem; }
   /* ── pointilis: hemat — otomatis hanya untuk judul halaman (h1) dan brand footer.
      Elemen lain opt-in lewat class: dot-text + (dot-r | dot-l | dot-t | dot-b) + (dot-soft | dot-heavy).
      --dot ukuran grid titik · --dir arah larut · --from batas bagian solid · --min opasitas terendah di ujung */
-  h1.serif, h2.serif, .stipple-text, .dot-text {
+  h1.serif, h2.serif, section.border-t.border-border h2, .stipple-text, .dot-text {
     --dot: max(3px, .034em); --dir: to right; --from: 36%; --min: .14;
     padding-bottom: .14em; margin-bottom: -.14em;           /* ruang descender, layout tak bergeser */
     padding-inline-end: .08em; margin-inline-end: -.08em;   /* overhang italic */
@@ -400,7 +419,7 @@ section[id], .legal-section[id] { scroll-margin-top: 6rem; }
     -webkit-mask-composite: source-over, source-in, source-over;
             mask-composite: add, intersect, add;
   }
-  h1.serif, h2.serif, .dot-text { width: fit-content; max-width: 100%; }   /* arah horizontal dihitung dari lebar teks, bukan lebar kotak */
+  h1.serif, h2.serif, section.border-t.border-border h2, .dot-text { width: fit-content; max-width: 100%; }   /* arah horizontal dihitung dari lebar teks, bukan lebar kotak */
   /* takaran & arah per jenis elemen supaya tidak seragam */
   h2.serif { --dot: max(2.6px, .07em); --dir: to bottom; --from: 42%; --min: .2; }                 /* judul section: larut ke bawah */
   [data-slot="stat-tile"]:nth-child(2) .serif {                                                      /* angka tile tengah: larut ke kanan */
@@ -430,16 +449,49 @@ section[id], .legal-section[id] { scroll-margin-top: 6rem; }
   .dot-soft { --min: .5; --from: 66%; } .dot-heavy { --min: .08; --from: 34%; }
 }
 
-/* garis antar-section: tiap section genap jadi deretan titik (larut di kedua ujung); sisanya garis biasa.
-   Di luar @layer agar menang atas utilitas `border-border`. */
-:is(section, div):nth-child(2n) > section.border-t.border-border, section.border-t.border-border:nth-child(2n) {
-  position: relative; border-top-color: transparent;
+/* ── section: variasi per urutan (ganjil / genap / kelipatan 3) supaya tiap section punya karakter sendiri.
+   Index dihitung dari anak langsung (store) atau pembungkus ScrollReveal (mrevi).
+     ganjil → halftone di pojok kanan-atas, judul larut ke kanan, garis atas larut ke kanan
+     genap  → halftone di pojok kiri-bawah, judul larut ke bawah, garis atas jadi titik larut di kedua ujung
+     ×3     → halftone dilemahkan (jeda napas)
+   Di luar @layer agar menang atas utilitas `border-border`. Semua opsional: hapus blok ini → balik polos. */
+section.border-t.border-border { position: relative; isolation: isolate; }
+section.border-t.border-border::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  color: var(--subtle); opacity: var(--wash-o, .3);
+  background-image: radial-gradient(circle, currentColor .8px, transparent 1.4px); background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(ellipse var(--wash-rx, 40%) var(--wash-ry, 95%) at var(--wash-at, 100% 0), #000 0%, transparent 100%);
+          mask-image: radial-gradient(ellipse var(--wash-rx, 40%) var(--wash-ry, 95%) at var(--wash-at, 100% 0), #000 0%, transparent 100%);
 }
-:is(section, div):nth-child(2n) > section.border-t.border-border::before, section.border-t.border-border:nth-child(2n)::before {
+div:nth-child(odd) > section.border-t.border-border:only-child, section.border-t.border-border:nth-child(odd) {
+  --wash-at: 100% 0; --wash-o: .34;
+  border-top-color: transparent;
+}
+div:nth-child(even) > section.border-t.border-border:only-child, section.border-t.border-border:nth-child(even) {
+  --wash-at: 0 100%; --wash-o: .3; --wash-rx: 36%; --wash-ry: 80%;
+  border-top-color: transparent;
+}
+div:nth-child(3n) > section.border-t.border-border:only-child, section.border-t.border-border:nth-child(3n) {
+  --wash-o: .17; --wash-rx: 30%; --wash-ry: 70%;
+}
+/* judul section */
+div:nth-child(odd) > section.border-t.border-border:only-child h2, section.border-t.border-border:nth-child(odd) h2 {
+  --dir: to right; --from: 58%; --min: .3;
+}
+div:nth-child(even) > section.border-t.border-border:only-child h2, section.border-t.border-border:nth-child(even) h2 {
+  --dir: to bottom; --from: 46%; --min: .22;
+}
+/* garis atas: ganjil larut ke kanan, genap deretan titik */
+div:nth-child(odd) > section.border-t.border-border:only-child::before, section.border-t.border-border:nth-child(odd)::before,
+div:nth-child(even) > section.border-t.border-border:only-child::before, section.border-t.border-border:nth-child(even)::before {
   content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 6px; pointer-events: none;
   color: var(--input); background-image: radial-gradient(circle, currentColor .8px, transparent 1.3px);
   background-size: 6px 6px; background-repeat: repeat-x;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26%, #000 74%, transparent 100%);
           mask-image: linear-gradient(to right, transparent 0%, #000 26%, #000 74%, transparent 100%);
+}
+div:nth-child(odd) > section.border-t.border-border:only-child::before, section.border-t.border-border:nth-child(odd)::before {
+  top: -1px; height: 1px; background: linear-gradient(to right, var(--border) 0%, var(--border) 40%, transparent 100%);
+  -webkit-mask-image: none; mask-image: none;
 }
 /* ===== DECOR:END ===== */

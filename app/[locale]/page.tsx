@@ -103,7 +103,7 @@ function SectionRow({
             width={art.width}
             height={art.height}
             loading="lazy"
-            className={`mt-6 hidden h-auto select-none pointer-events-none object-contain opacity-70 invert mix-blend-multiply dark:opacity-65 dark:invert-0 dark:mix-blend-screen md:block ${art.className ?? "w-28"}`}
+            className={`mt-6 hidden h-auto select-none pointer-events-none object-contain opacity-70 invert dark:opacity-65 dark:invert-0 md:block ${art.className ?? "w-28"}`}
           />
         ) : null}
       </div>
@@ -232,7 +232,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             aria-hidden="true"
             width={960}
             height={440}
-            className="pointer-events-none absolute -top-6 right-0 z-0 hidden h-auto w-[420px] select-none object-contain opacity-25 invert mix-blend-multiply dark:opacity-30 dark:invert-0 dark:mix-blend-screen md:block"
+            className="pointer-events-none absolute -top-6 right-0 z-0 hidden h-auto w-[420px] select-none object-contain opacity-25 invert dark:opacity-30 dark:invert-0 md:block"
           />
           <div className="flex flex-wrap items-center gap-5">
             <Avatar className="size-24 border border-input">
@@ -280,22 +280,22 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           {/* Classical Renaissance Ornament — Creation of Adam reaching hands */}
           <ScrollReveal delay={80}>
             <div className="mt-12 flex flex-col items-center">
-              <div className="relative grid w-full max-w-[820px] grid-cols-2 items-center gap-2 sm:gap-4">
+              <div className="relative mx-auto flex w-full max-w-[960px] items-center justify-center overflow-hidden py-10 sm:py-16">
                 <img
                   src="/art/02-pointing-hand.webp"
                   alt=""
                   aria-hidden="true"
-                  width={760}
-                  height={520}
-                  className="pointer-events-none h-auto w-full select-none object-contain opacity-85 invert mix-blend-multiply dark:opacity-80 dark:invert-0 dark:mix-blend-screen"
+                  width={680}
+                  height={460}
+                  className="pointer-events-none h-auto w-[48%] max-w-[440px] -translate-y-[22%] -mr-[3%] -rotate-[8deg] select-none object-contain opacity-85 invert dark:opacity-80 dark:invert-0"
                 />
                 <img
                   src="/art/03-reaching-hand.webp"
                   alt=""
                   aria-hidden="true"
-                  width={760}
-                  height={520}
-                  className="pointer-events-none h-auto w-full select-none object-contain opacity-85 invert mix-blend-multiply dark:opacity-80 dark:invert-0 dark:mix-blend-screen"
+                  width={680}
+                  height={460}
+                  className="pointer-events-none h-auto w-[48%] max-w-[440px] translate-y-[22%] -ml-[3%] -rotate-[6deg] select-none object-contain opacity-85 invert dark:opacity-80 dark:invert-0"
                 />
               </div>
               <div className="mt-2 flex items-center gap-4 text-[11px] uppercase tracking-[0.22em] text-subtle">
@@ -618,7 +618,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                   width={800}
                   height={600}
                   loading="lazy"
-                  className="pointer-events-none h-auto w-full max-w-[280px] select-none object-contain opacity-75 invert mix-blend-multiply dark:opacity-70 dark:invert-0 dark:mix-blend-screen"
+                  className="pointer-events-none h-auto w-full max-w-[280px] select-none object-contain opacity-75 invert dark:opacity-70 dark:invert-0"
                   style={{
                     maskImage: "radial-gradient(ellipse 76% 76% at 50% 50%, black 42%, transparent 100%)",
                     WebkitMaskImage: "radial-gradient(ellipse 76% 76% at 50% 50%, black 42%, transparent 100%)",

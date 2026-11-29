@@ -256,6 +256,30 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               ))}
             </div>
           ) : null}
+          {/* Classical Renaissance Ornament — Creation of Adam reaching hands */}
+          <ScrollReveal delay={80}>
+            <div className="mt-12 flex flex-col items-center">
+              <div className="relative w-full max-w-[740px] overflow-hidden">
+                <img
+                  src="/art/roman-hands.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={1100}
+                  height={619}
+                  className="pointer-events-none mx-auto h-auto w-full select-none object-contain opacity-80 invert mix-blend-multiply dark:opacity-75 dark:invert-0 dark:mix-blend-screen"
+                  style={{
+                    maskImage: "radial-gradient(ellipse 80% 78% at 50% 50%, black 45%, transparent 100%)",
+                    WebkitMaskImage: "radial-gradient(ellipse 80% 78% at 50% 50%, black 45%, transparent 100%)",
+                  }}
+                />
+              </div>
+              <div className="mt-2 flex items-center gap-4 text-[11px] uppercase tracking-[0.22em] text-subtle">
+                <span className="h-px w-10 bg-border" aria-hidden="true" />
+                <span className="serif text-xs tracking-[0.24em]">ARS ET CODEX</span>
+                <span className="h-px w-10 bg-border" aria-hidden="true" />
+              </div>
+            </div>
+          </ScrollReveal>
         </section>
 
         {/* 01 — Projects */}
@@ -529,7 +553,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                     </div>
                   );
                   return (
-                    <CarouselSlide key={demo.id}>
+                    <CarouselSlide key={demo.id} className="w-[min(86vw,480px)] p-5 sm:p-6">
                       {demo.href ? (
                         <a
                           href={demo.href}
@@ -553,8 +577,25 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {/* 07 — Contact */}
         <ScrollReveal>
           <SectionRow id="section-contact" caption={nextCap("Contact")}>
-            <div className="max-w-[560px]">
-              <ContactForm />
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+              <div className="max-w-[560px]">
+                <ContactForm />
+              </div>
+              <div className="hidden lg:flex lg:flex-col lg:items-center lg:justify-center lg:pt-4">
+                <img
+                  src="/art/roman-bust.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={800}
+                  height={600}
+                  loading="lazy"
+                  className="pointer-events-none h-auto w-full max-w-[280px] select-none object-contain opacity-75 invert mix-blend-multiply dark:opacity-70 dark:invert-0 dark:mix-blend-screen"
+                  style={{
+                    maskImage: "radial-gradient(ellipse 76% 76% at 50% 50%, black 42%, transparent 100%)",
+                    WebkitMaskImage: "radial-gradient(ellipse 76% 76% at 50% 50%, black 42%, transparent 100%)",
+                  }}
+                />
+              </div>
             </div>
           </SectionRow>
         </ScrollReveal>

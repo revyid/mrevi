@@ -15,7 +15,7 @@ import { Carousel, CarouselSlide } from "@/components/ui/carousel";
 import { EmptyState } from "@/components/ui/empty";
 import { getSettings, getProjects, getExperiences, getTools, getBlogPosts } from "@/app/actions/content";
 import { getShowcaseDemos } from "@/app/actions/biz";
-import { Niche, Ornament, type ArtName, CreationBackdrop, CreationCaption } from "@/components/decor/ornament";
+import { CreationBackdrop, CreationCaption, Niche, Ornament, type ArtName } from "@/components/decor/ornament";
 
 const BASE_URL = "https://www.revy.my.id";
 

@@ -362,5 +362,38 @@ section[id], .legal-section[id] { scroll-margin-top: 6rem; }
     -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%);
             mask-image: radial-gradient(circle, #000 0%, transparent 68%);
   }
+
+  /* varian backdrop: tangan jadi lapisan di belakang teks hero (depth). Parent: relative isolate overflow-hidden */
+  .creation-bg {
+    position: absolute; z-index: -10; right: 0; top: 5.5rem; width: min(640px, 66%);
+    pointer-events: none; --decor-o: .6; --decor-o-dark: .68;
+    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 52%, #000 56%, transparent 100%);
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 52%, #000 56%, transparent 100%);
+  }
+  #hero > .creation-bg { right: max(0px, calc((100% - 1120px) / 2)); }  /* store: hero full-width, konten 1120px */
+  .creation-bg .c-cloud { filter: blur(1.5px); }
+  .creation-bg .c-field { inset: 0; }
+  @media (max-width: 767px) {
+    .creation-bg { top: 30%; right: -28%; width: 128%; --decor-o: .2; --decor-o-dark: .26; }
+  }
+
+  /* teks pointilis: judul serif larut jadi titik halftone ke bawah (tetap teks asli, bisa diseleksi) */
+  h1.serif, .stipple-text {
+    --dot: max(3px, .034em);
+    padding-bottom: .14em; margin-bottom: -.14em;
+    padding-inline-end: .08em; margin-inline-end: -.08em;
+    -webkit-mask-image:
+      linear-gradient(to bottom, #000 0%, #000 46%, transparent 62%),
+      radial-gradient(circle closest-side, #000 60%, transparent 94%),
+      linear-gradient(to bottom, #000 38%, rgba(0,0,0,.18) 100%);
+            mask-image:
+      linear-gradient(to bottom, #000 0%, #000 46%, transparent 62%),
+      radial-gradient(circle closest-side, #000 60%, transparent 94%),
+      linear-gradient(to bottom, #000 38%, rgba(0,0,0,.18) 100%);
+    -webkit-mask-size: 100% 100%, var(--dot) var(--dot), 100% 100%;
+            mask-size: 100% 100%, var(--dot) var(--dot), 100% 100%;
+    -webkit-mask-composite: source-over, source-in, source-over;
+            mask-composite: add, intersect, add;
+  }
 }
 /* ===== DECOR:END ===== */

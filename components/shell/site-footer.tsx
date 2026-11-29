@@ -37,7 +37,7 @@ export function SiteFooter({
         <LaurelDivider />
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            <Link href="/" className="serif inline-block text-[clamp(36px,6vw,56px)] leading-none text-foreground">
+            <Link href="/" className="serif stipple-text inline-block text-[clamp(36px,6vw,56px)] leading-none text-foreground">
               {brand}
               <em className="fade">.</em>
             </Link>

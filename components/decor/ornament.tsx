@@ -105,3 +105,29 @@ export function CreationScene({ caption, className = "" }: { caption: string; cl
     </figure>
   );
 }
+
+/** Tangan "Creation of Adam" sebagai lapisan belakang hero. Parent harus `relative isolate overflow-hidden`. */
+export function CreationBackdrop() {
+  return (
+    <div className="creation-bg" aria-hidden="true">
+      <div className="creation">
+        <span className="stipple c-field" />
+        <Ornament art="cloud" className="decor-soft c-cloud" eager />
+        <span className="c-spark" />
+        <Ornament art="pointingHand" className="c-left" eager />
+        <Ornament art="reachingHand" className="c-right" eager />
+      </div>
+    </div>
+  );
+}
+
+/** Caption "ARS ET …" dengan greek key, tanpa gambar (dipakai bersama CreationBackdrop). */
+export function CreationCaption({ caption, className = "" }: { caption: string; className?: string }) {
+  return (
+    <p className={`flex items-center justify-center gap-4 text-subtle ${className}`}>
+      <Meander className="w-14" />
+      <span className="serif text-xs uppercase tracking-[0.24em]">{caption}</span>
+      <Meander className="w-14" />
+    </p>
+  );
+}

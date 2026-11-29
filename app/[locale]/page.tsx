@@ -15,7 +15,7 @@ import { Carousel, CarouselSlide } from "@/components/ui/carousel";
 import { EmptyState } from "@/components/ui/empty";
 import { getSettings, getProjects, getExperiences, getTools, getBlogPosts } from "@/app/actions/content";
 import { getShowcaseDemos } from "@/app/actions/biz";
-import { CreationScene, Niche, Ornament, type ArtName } from "@/components/decor/ornament";
+import { Niche, Ornament, type ArtName, CreationBackdrop, CreationCaption } from "@/components/decor/ornament";
 
 const BASE_URL = "https://www.revy.my.id";
 
@@ -222,7 +222,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       <div className="w-full">
         {/* Hero Identity */}
-        <section id="section-hero" className="relative overflow-hidden pb-14 pt-4">
+        <section id="section-hero" className="relative isolate overflow-hidden pb-14 pt-4">
+          <CreationBackdrop />
           <div className="flex flex-wrap items-center gap-5">
             <Avatar className="size-24 border border-input">
               <AvatarImage src={avatar} alt={name} />
@@ -268,7 +269,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           ) : null}
           {/* Ornamen klasik — Creation of Adam (stipple); lihat components/decor/ornament.tsx */}
           <ScrollReveal delay={80}>
-            <CreationScene caption="ARS ET CODEX" className="mt-14" />
+            <CreationCaption caption="ARS ET CODEX" className="mt-14" />
           </ScrollReveal>
         </section>
 

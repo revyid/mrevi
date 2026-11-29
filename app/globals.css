@@ -367,33 +367,79 @@ section[id], .legal-section[id] { scroll-margin-top: 6rem; }
   .creation-bg {
     position: absolute; z-index: -10; right: 0; top: 5.5rem; width: min(640px, 66%);
     pointer-events: none; --decor-o: .6; --decor-o-dark: .68;
-    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 52%, #000 56%, transparent 100%);
-            mask-image: radial-gradient(ellipse 80% 80% at 50% 52%, #000 56%, transparent 100%);
+    /* fade ke transparan di keempat sisi → tidak pernah terlihat tepi kotaknya */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 80%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 20%, #000 78%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 80%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 20%, #000 78%, transparent 100%);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
   }
   #hero > .creation-bg { right: max(0px, calc((100% - 1120px) / 2)); }  /* store: hero full-width, konten 1120px */
   .creation-bg .c-cloud { filter: blur(1.5px); }
   .creation-bg .c-field { inset: 0; }
   @media (max-width: 767px) {
-    .creation-bg { top: 30%; right: -28%; width: 128%; --decor-o: .2; --decor-o-dark: .26; }
+    .creation-bg { top: 36%; right: 0; width: 100%; --decor-o: .17; --decor-o-dark: .22; }
+    #hero > .creation-bg { right: 0; }
   }
 
-  /* teks pointilis: judul serif larut jadi titik halftone ke bawah (tetap teks asli, bisa diseleksi) */
-  h1.serif, .stipple-text {
-    --dot: max(3px, .034em);
-    padding-bottom: .14em; margin-bottom: -.14em;
-    padding-inline-end: .08em; margin-inline-end: -.08em;
+  /* ── pointilis: hemat — otomatis hanya untuk judul halaman (h1) dan brand footer.
+     Elemen lain opt-in lewat class: dot-text + (dot-r | dot-l | dot-t | dot-b) + (dot-soft | dot-heavy).
+     --dot ukuran grid titik · --dir arah larut · --from batas bagian solid · --min opasitas terendah di ujung */
+  h1.serif, h2.serif, .stipple-text, .dot-text {
+    --dot: max(3px, .034em); --dir: to right; --from: 36%; --min: .14;
+    padding-bottom: .14em; margin-bottom: -.14em;           /* ruang descender, layout tak bergeser */
+    padding-inline-end: .08em; margin-inline-end: -.08em;   /* overhang italic */
     -webkit-mask-image:
-      linear-gradient(to bottom, #000 0%, #000 46%, transparent 62%),
+      linear-gradient(var(--dir), #000 0%, #000 var(--from), transparent calc(var(--from) + 18%)),
       radial-gradient(circle closest-side, #000 60%, transparent 94%),
-      linear-gradient(to bottom, #000 38%, rgba(0,0,0,.18) 100%);
+      linear-gradient(var(--dir), #000 calc(var(--from) - 10%), rgba(0,0,0,var(--min)) 100%);
             mask-image:
-      linear-gradient(to bottom, #000 0%, #000 46%, transparent 62%),
+      linear-gradient(var(--dir), #000 0%, #000 var(--from), transparent calc(var(--from) + 18%)),
       radial-gradient(circle closest-side, #000 60%, transparent 94%),
-      linear-gradient(to bottom, #000 38%, rgba(0,0,0,.18) 100%);
+      linear-gradient(var(--dir), #000 calc(var(--from) - 10%), rgba(0,0,0,var(--min)) 100%);
     -webkit-mask-size: 100% 100%, var(--dot) var(--dot), 100% 100%;
             mask-size: 100% 100%, var(--dot) var(--dot), 100% 100%;
     -webkit-mask-composite: source-over, source-in, source-over;
             mask-composite: add, intersect, add;
   }
+  h1.serif, h2.serif, .dot-text { width: fit-content; max-width: 100%; }   /* arah horizontal dihitung dari lebar teks, bukan lebar kotak */
+  /* takaran & arah per jenis elemen supaya tidak seragam */
+  h2.serif { --dot: max(2.6px, .07em); --dir: to bottom; --from: 42%; --min: .2; }                 /* judul section: larut ke bawah */
+  [data-slot="stat-tile"]:nth-child(2) .serif {                                                      /* angka tile tengah: larut ke kanan */
+    --dot: max(2.8px, .06em); --dir: to right; --from: 40%; --min: .2; width: fit-content;
+    padding-bottom: .14em; margin-bottom: -.14em; padding-inline-end: .08em; margin-inline-end: -.08em;
+    -webkit-mask-image: linear-gradient(var(--dir), #000 0%, #000 var(--from), transparent calc(var(--from) + 18%)), radial-gradient(circle closest-side, #000 60%, transparent 94%), linear-gradient(var(--dir), #000 calc(var(--from) - 10%), rgba(0,0,0,var(--min)) 100%);
+            mask-image: linear-gradient(var(--dir), #000 0%, #000 var(--from), transparent calc(var(--from) + 18%)), radial-gradient(circle closest-side, #000 60%, transparent 94%), linear-gradient(var(--dir), #000 calc(var(--from) - 10%), rgba(0,0,0,var(--min)) 100%);
+    -webkit-mask-size: 100% 100%, var(--dot) var(--dot), 100% 100%; mask-size: 100% 100%, var(--dot) var(--dot), 100% 100%;
+    -webkit-mask-composite: source-over, source-in, source-over; mask-composite: add, intersect, add;
+  }
+  /* sudut halftone: hanya tile 1 (kanan-atas) dan tile 3 (kiri-bawah), kekuatan beda */
+  [data-slot="stat-tile"] { position: relative; isolation: isolate; }
+  [data-slot="stat-tile"]:nth-child(odd)::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    --corner: 100% 0; --reach: 58%; color: var(--subtle); opacity: .5;
+    background-image: radial-gradient(circle, currentColor .7px, transparent 1.2px); background-size: 7px 7px;
+    -webkit-mask-image: radial-gradient(circle at var(--corner), #000 0%, transparent var(--reach));
+            mask-image: radial-gradient(circle at var(--corner), #000 0%, transparent var(--reach));
+  }
+  [data-slot="stat-tile"]:nth-child(3)::before { --corner: 0 100%; --reach: 72%; opacity: .38; }
+
+  /* relung & medali: cincin titik */
+  .niche, .medallion { box-shadow: none; outline: 1px dotted var(--subtle); outline-offset: 6px; }
+  .medallion { outline-offset: 5px; }
+
+  .dot-r { --dir: to right; } .dot-l { --dir: to left; } .dot-t { --dir: to top; } .dot-b { --dir: to bottom; }
+  .dot-soft { --min: .5; --from: 66%; } .dot-heavy { --min: .08; --from: 34%; }
+}
+
+/* garis antar-section: tiap section genap jadi deretan titik (larut di kedua ujung); sisanya garis biasa.
+   Di luar @layer agar menang atas utilitas `border-border`. */
+:is(section, div):nth-child(2n) > section.border-t.border-border, section.border-t.border-border:nth-child(2n) {
+  position: relative; border-top-color: transparent;
+}
+:is(section, div):nth-child(2n) > section.border-t.border-border::before, section.border-t.border-border:nth-child(2n)::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 6px; pointer-events: none;
+  color: var(--input); background-image: radial-gradient(circle, currentColor .8px, transparent 1.3px);
+  background-size: 6px 6px; background-repeat: repeat-x;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26%, #000 74%, transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0%, #000 26%, #000 74%, transparent 100%);
 }
 /* ===== DECOR:END ===== */

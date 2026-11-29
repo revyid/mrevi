@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { ConsentReopen } from "@/components/consent-banner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LocaleChips } from "@/components/shell/locale-chips";
+import { LaurelDivider } from "@/components/decor/ornament";
 
 export interface FooterLinkItem {
   href: string;
@@ -32,16 +33,8 @@ export function SiteFooter({
 
   return (
     <footer data-slot="site-footer" className="mx-auto mt-20 w-full max-w-[980px] px-[clamp(24px,5vw,56px)] pb-14">
-      <div className="relative overflow-hidden border-t border-border pt-12">
-        <img
-          src="/art/08-hand-holding-laurel.webp"
-          alt=""
-          aria-hidden="true"
-          width={640}
-          height={440}
-          loading="lazy"
-          className="pointer-events-none absolute -right-4 top-4 hidden h-auto w-48 select-none object-contain opacity-30 invert dark:opacity-25 dark:invert-0 md:block"
-        />
+      <div className="relative border-t border-border pt-14">
+        <LaurelDivider />
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <Link href="/" className="serif inline-block text-[clamp(36px,6vw,56px)] leading-none text-foreground">

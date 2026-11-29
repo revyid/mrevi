@@ -15,6 +15,7 @@ import { Carousel, CarouselSlide } from "@/components/ui/carousel";
 import { EmptyState } from "@/components/ui/empty";
 import { getSettings, getProjects, getExperiences, getTools, getBlogPosts } from "@/app/actions/content";
 import { getShowcaseDemos } from "@/app/actions/biz";
+import { CreationScene, Niche, Ornament, type ArtName } from "@/components/decor/ornament";
 
 const BASE_URL = "https://www.revy.my.id";
 
@@ -84,7 +85,7 @@ function SectionRow({
   id: string;
   secondaryId?: string;
   caption: string;
-  art?: { src: string; width: number; height: number; className?: string };
+  art?: { name: ArtName; variant?: "niche" | "flourish" };
   children: React.ReactNode;
 }) {
   return (
@@ -96,15 +97,11 @@ function SectionRow({
       <div className="md:sticky md:top-28 md:self-start">
         <p className="cap">{caption}</p>
         {art ? (
-          <img
-            src={art.src}
-            alt=""
-            aria-hidden="true"
-            width={art.width}
-            height={art.height}
-            loading="lazy"
-            className={`mt-6 hidden h-auto select-none pointer-events-none object-contain opacity-70 invert dark:opacity-65 dark:invert-0 md:block ${art.className ?? "w-28"}`}
-          />
+          art.variant === "flourish" ? (
+            <Ornament art={art.name} className="mt-6 hidden w-[150px] md:block" />
+          ) : (
+            <Niche art={art.name} className="mt-6 hidden w-28 md:block" />
+          )
         ) : null}
       </div>
       <div className="min-w-0 space-y-6">{children}</div>
@@ -226,14 +223,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <div className="w-full">
         {/* Hero Identity */}
         <section id="section-hero" className="relative overflow-hidden pb-14 pt-4">
-          <img
-            src="/art/10-cloud-fragment.webp"
-            alt=""
-            aria-hidden="true"
-            width={960}
-            height={440}
-            className="pointer-events-none absolute -top-6 right-0 z-0 hidden h-auto w-[420px] select-none object-contain opacity-25 invert dark:opacity-30 dark:invert-0 md:block"
-          />
           <div className="flex flex-wrap items-center gap-5">
             <Avatar className="size-24 border border-input">
               <AvatarImage src={avatar} alt={name} />
@@ -277,33 +266,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               ))}
             </div>
           ) : null}
-          {/* Classical Renaissance Ornament — Creation of Adam reaching hands */}
+          {/* Ornamen klasik — Creation of Adam (stipple); lihat components/decor/ornament.tsx */}
           <ScrollReveal delay={80}>
-            <div className="mt-12 flex flex-col items-center">
-              <div className="relative mx-auto flex w-full max-w-[960px] items-center justify-center overflow-hidden py-10 sm:py-16">
-                <img
-                  src="/art/02-pointing-hand.webp"
-                  alt=""
-                  aria-hidden="true"
-                  width={680}
-                  height={460}
-                  className="pointer-events-none h-auto w-[48%] max-w-[440px] -translate-y-[22%] -mr-[3%] -rotate-[8deg] select-none object-contain opacity-85 invert dark:opacity-80 dark:invert-0"
-                />
-                <img
-                  src="/art/03-reaching-hand.webp"
-                  alt=""
-                  aria-hidden="true"
-                  width={680}
-                  height={460}
-                  className="pointer-events-none h-auto w-[48%] max-w-[440px] translate-y-[22%] -ml-[3%] -rotate-[6deg] select-none object-contain opacity-85 invert dark:opacity-80 dark:invert-0"
-                />
-              </div>
-              <div className="mt-2 flex items-center gap-4 text-[11px] uppercase tracking-[0.22em] text-subtle">
-                <span className="h-px w-10 bg-border" aria-hidden="true" />
-                <span className="serif text-xs tracking-[0.24em]">ARS ET CODEX</span>
-                <span className="h-px w-10 bg-border" aria-hidden="true" />
-              </div>
-            </div>
+            <CreationScene caption="ARS ET CODEX" className="mt-14" />
           </ScrollReveal>
         </section>
 
@@ -379,7 +344,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             id="section-experience"
             secondaryId="section-journey"
             caption={nextCap("Journey")}
-            art={{ src: "/art/04-broken-column.webp", width: 600, height: 860, className: "w-24" }}
+            art={{ name: "brokenColumn", variant: "niche" }}
           >
             <div className="border-t border-border">
               {featuredJourney.map((e: Record<string, unknown>) => (
@@ -418,7 +383,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {skillCards.length > 0 || softSkills.length > 0 ? (
           <ScrollReveal>
             <SectionRow id="section-soft-skills" caption={nextCap("Capabilities")}
-              art={{ src: "/art/05-laurel-branch.webp", width: 840, height: 560, className: "w-32" }}>
+              art={{ name: "laurelBranch", variant: "flourish" }}>
               {skillCards.length > 0 ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {skillCards.map((card) => (
@@ -495,7 +460,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {/* 05 — Thoughts */}
         <ScrollReveal>
           <SectionRow id="section-blog" caption={nextCap("Thoughts")}
-            art={{ src: "/art/06-winged-messenger.webp", width: 680, height: 960, className: "w-28" }}>
+            art={{ name: "wingedMessenger", variant: "niche" }}>
             {featuredPosts.length === 0 ? (
               <EmptyState
                 title={
@@ -552,7 +517,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {showcaseDemos.length > 0 ? (
           <ScrollReveal>
             <SectionRow id="section-showcase" caption={nextCap("Showcase")}
-              art={{ src: "/art/08-hand-holding-laurel.webp", width: 780, height: 520, className: "w-32" }}>
+              art={{ name: "handHoldingLaurel", variant: "flourish" }}>
               <Carousel itemLabel="Showcase">
                 {showcaseDemos.map((demo) => {
                   const slideInner = (
@@ -611,19 +576,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 <ContactForm />
               </div>
               <div className="hidden lg:flex lg:flex-col lg:items-center lg:justify-center lg:pt-4">
-                <img
-                  src="/art/01-laurel-bust.webp"
-                  alt=""
-                  aria-hidden="true"
-                  width={800}
-                  height={600}
-                  loading="lazy"
-                  className="pointer-events-none h-auto w-full max-w-[280px] select-none object-contain opacity-75 invert dark:opacity-70 dark:invert-0"
-                  style={{
-                    maskImage: "radial-gradient(ellipse 76% 76% at 50% 50%, black 42%, transparent 100%)",
-                    WebkitMaskImage: "radial-gradient(ellipse 76% 76% at 50% 50%, black 42%, transparent 100%)",
-                  }}
-                />
+                <Niche art="laurelBust" className="w-full max-w-[260px]" />
               </div>
             </div>
           </SectionRow>

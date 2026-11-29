@@ -56,17 +56,18 @@ function DropdownMenuLabel({
   className,
   inset,
   ...props
-}: MenuPrimitive.GroupLabel.Props & { inset?: boolean }) {
+}: React.HTMLAttributes<HTMLDivElement> & {
+  inset?: boolean;
+}) {
   return (
-    <MenuPrimitive.GroupLabel
+    <div
       data-slot="dropdown-menu-label"
       data-inset={inset}
-      className={cn("cap px-3 py-1.5 data-inset:pl-7", className)}
+      className={cn("cap px-3 py-1.5 data-[inset]:pl-8", className)}
       {...props}
     />
   );
 }
-
 function DropdownMenuItem({
   className,
   inset,

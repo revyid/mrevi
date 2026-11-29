@@ -5,6 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { useRouter, Link } from "@/i18n/navigation";
 import { setToken } from "@/lib/api-client";
 import { setSessionCookie } from "@/app/actions/auth";
+import { Progress } from "@/components/ui/progress";
+import { Alert } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button-variants";
 
 export default function CallbackPage() {
   const router = useRouter();
@@ -30,21 +33,14 @@ export default function CallbackPage() {
       }
 
       try {
-      // 1. Store JWT in localStorage for client-side API calls
-      setToken(token);
-
-      // 2. Mirror it into the httpOnly cookie so server components work
-      const result = await setSessionCookie(token);
-      if (!result.success) {
-        throw new Error(result.error || "Failed to create session");
-      }
-
-      // 3. Navigate home. router.replace (instead of push) swaps the
-      // current history entry (which still holds ?token=) with the home
-      // URL, so the JWT never lingers in the browser history.
-      setStatus("done");
-      router.replace("/");
-      router.refresh();
+        setToken(token);
+        const result = await setSessionCookie(token);
+        if (!result.success) {
+          throw new Error(result.error || "Failed to create session");
+        }
+        setStatus("done");
+        router.replace("/");
+        router.refresh();
       } catch (e) {
         setStatus("error");
         setMessage(e instanceof Error ? e.message : "Failed to sign in");
@@ -55,32 +51,39 @@ export default function CallbackPage() {
   }, [searchParams, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center space-y-4 max-w-md px-6">
+    <div className="flex min-h-[75vh] items-center justify-center px-6 py-12">
+      <div className="w-[min(92vw,420px)] rounded-3xl border border-input bg-background p-[30px] animate-[hello-item-in_550ms_var(--hello-out)_both]">
         {status === "processing" && (
-          <>
-            <div className="mx-auto size-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            <p className="text-muted-foreground">{message}</p>
-          </>
+          <div className="space-y-5">
+            <p className="cap">Sign in</p>
+            <h1 className="serif text-[34px] leading-[1.1] text-foreground">
+              Hello<em className="fade">.</em>
+            </h1>
+            <p className="text-sm text-muted-foreground">{message}</p>
+            <Progress value={55} />
+          </div>
         )}
         {status === "done" && (
-          <>
-            <div className="mx-auto size-10 rounded-full bg-green-500/20 text-green-500 flex items-center justify-center text-xl">
-              ✓
-            </div>
-            <p className="text-muted-foreground">Signed in. Taking you home...</p>
-          </>
+          <div className="space-y-5">
+            <p className="cap">Signed in</p>
+            <h1 className="serif text-[34px] leading-[1.1] text-foreground">
+              Hello<em className="fade">.</em>
+            </h1>
+            <p className="text-sm text-muted-foreground">Taking you home...</p>
+            <Progress value={100} />
+          </div>
         )}
         {status === "error" && (
-          <>
-            <div className="mx-auto size-10 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center text-xl">
-              !
-            </div>
-            <p className="text-muted-foreground">{message}</p>
-            <Link href="/login" className="inline-block text-primary font-medium hover:underline">
+          <div className="space-y-5">
+            <p className="cap">Sign in</p>
+            <h1 className="serif text-[34px] leading-[1.1] text-foreground">
+              Sign in failed<em className="fade">.</em>
+            </h1>
+            <Alert variant="destructive">{message}</Alert>
+            <Link href="/login" className={buttonVariants({ variant: "default", size: "sm" })}>
               Try signing in again
             </Link>
-          </>
+          </div>
         )}
       </div>
     </div>

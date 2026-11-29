@@ -259,18 +259,22 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           {/* Classical Renaissance Ornament — Creation of Adam reaching hands */}
           <ScrollReveal delay={80}>
             <div className="mt-12 flex flex-col items-center">
-              <div className="relative w-full max-w-[740px] overflow-hidden">
+              <div className="relative grid w-full max-w-[820px] grid-cols-2 items-center gap-2 sm:gap-4">
                 <img
-                  src="/art/roman-hands.webp"
+                  src="/art/02-pointing-hand.webp"
                   alt=""
                   aria-hidden="true"
-                  width={1100}
-                  height={619}
-                  className="pointer-events-none mx-auto h-auto w-full select-none object-contain opacity-80 invert mix-blend-multiply dark:opacity-75 dark:invert-0 dark:mix-blend-screen"
-                  style={{
-                    maskImage: "radial-gradient(ellipse 80% 78% at 50% 50%, black 45%, transparent 100%)",
-                    WebkitMaskImage: "radial-gradient(ellipse 80% 78% at 50% 50%, black 45%, transparent 100%)",
-                  }}
+                  width={760}
+                  height={520}
+                  className="pointer-events-none h-auto w-full select-none object-contain opacity-85 invert mix-blend-multiply dark:opacity-80 dark:invert-0 dark:mix-blend-screen"
+                />
+                <img
+                  src="/art/03-reaching-hand.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={760}
+                  height={520}
+                  className="pointer-events-none h-auto w-full select-none object-contain opacity-85 invert mix-blend-multiply dark:opacity-80 dark:invert-0 dark:mix-blend-screen"
                 />
               </div>
               <div className="mt-2 flex items-center gap-4 text-[11px] uppercase tracking-[0.22em] text-subtle">
@@ -583,7 +587,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </div>
               <div className="hidden lg:flex lg:flex-col lg:items-center lg:justify-center lg:pt-4">
                 <img
-                  src="/art/roman-bust.webp"
+                  src="/art/01-laurel-bust.webp"
                   alt=""
                   aria-hidden="true"
                   width={800}

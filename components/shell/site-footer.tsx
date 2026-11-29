@@ -42,7 +42,16 @@ export function SiteFooter({
             <p className="mt-3 max-w-[44ch] text-sm text-muted-foreground">{tagline}</p>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-3">
+            <img
+              src="/art/08-hand-holding-laurel.webp"
+              alt=""
+              aria-hidden="true"
+              width={780}
+              height={520}
+              loading="lazy"
+              className="pointer-events-none hidden h-auto w-36 select-none object-contain opacity-70 invert mix-blend-multiply dark:opacity-65 dark:invert-0 dark:mix-blend-screen sm:block"
+            />
             <p className="cap">Say hello</p>
             <LocaleChips />
           </div>

@@ -78,11 +78,13 @@ function SectionRow({
   id,
   secondaryId,
   caption,
+  art,
   children,
 }: {
   id: string;
   secondaryId?: string;
   caption: string;
+  art?: { src: string; width: number; height: number; className?: string };
   children: React.ReactNode;
 }) {
   return (
@@ -93,6 +95,17 @@ function SectionRow({
       {secondaryId ? <span id={secondaryId} className="sr-only" aria-hidden="true" /> : null}
       <div className="md:sticky md:top-28 md:self-start">
         <p className="cap">{caption}</p>
+        {art ? (
+          <img
+            src={art.src}
+            alt=""
+            aria-hidden="true"
+            width={art.width}
+            height={art.height}
+            loading="lazy"
+            className={`mt-6 hidden h-auto select-none pointer-events-none object-contain opacity-70 invert mix-blend-multiply dark:opacity-65 dark:invert-0 dark:mix-blend-screen md:block ${art.className ?? "w-28"}`}
+          />
+        ) : null}
       </div>
       <div className="min-w-0 space-y-6">{children}</div>
     </section>
@@ -212,7 +225,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       <div className="w-full">
         {/* Hero Identity */}
-        <section id="section-hero" className="pb-14 pt-4">
+        <section id="section-hero" className="relative overflow-hidden pb-14 pt-4">
+          <img
+            src="/art/10-cloud-fragment.webp"
+            alt=""
+            aria-hidden="true"
+            width={960}
+            height={440}
+            className="pointer-events-none absolute -top-6 right-0 z-0 hidden h-auto w-[420px] select-none object-contain opacity-25 invert mix-blend-multiply dark:opacity-30 dark:invert-0 dark:mix-blend-screen md:block"
+          />
           <div className="flex flex-wrap items-center gap-5">
             <Avatar className="size-24 border border-input">
               <AvatarImage src={avatar} alt={name} />
@@ -358,6 +379,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             id="section-experience"
             secondaryId="section-journey"
             caption={nextCap("Journey")}
+            art={{ src: "/art/04-broken-column.webp", width: 600, height: 860, className: "w-24" }}
           >
             <div className="border-t border-border">
               {featuredJourney.map((e: Record<string, unknown>) => (
@@ -395,7 +417,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {/* 03 — Capabilities */}
         {skillCards.length > 0 || softSkills.length > 0 ? (
           <ScrollReveal>
-            <SectionRow id="section-soft-skills" caption={nextCap("Capabilities")}>
+            <SectionRow id="section-soft-skills" caption={nextCap("Capabilities")}
+              art={{ src: "/art/05-laurel-branch.webp", width: 840, height: 560, className: "w-32" }}>
               {skillCards.length > 0 ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {skillCards.map((card) => (
@@ -471,7 +494,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
         {/* 05 — Thoughts */}
         <ScrollReveal>
-          <SectionRow id="section-blog" caption={nextCap("Thoughts")}>
+          <SectionRow id="section-blog" caption={nextCap("Thoughts")}
+            art={{ src: "/art/06-winged-messenger.webp", width: 680, height: 960, className: "w-28" }}>
             {featuredPosts.length === 0 ? (
               <EmptyState
                 title={
@@ -527,7 +551,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {/* 06 — Showcase */}
         {showcaseDemos.length > 0 ? (
           <ScrollReveal>
-            <SectionRow id="section-showcase" caption={nextCap("Showcase")}>
+            <SectionRow id="section-showcase" caption={nextCap("Showcase")}
+              art={{ src: "/art/08-hand-holding-laurel.webp", width: 780, height: 520, className: "w-32" }}>
               <Carousel itemLabel="Showcase">
                 {showcaseDemos.map((demo) => {
                   const slideInner = (
